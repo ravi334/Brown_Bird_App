@@ -1,0 +1,1073 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}[hidden]{display:none!important}</style><title>SunDesk</title><meta name="theme-color" content="#14183a"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'"></head><body>
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* Layout: soft sidebar on desktop; app bar + bottom tabs on phones. Identity: night-navy sky, indigo panel, noon amber. */
+:root{--bg:#f3f4f9;--surface:#fff;--sunk:#eef0f7;--ink:#14183a;--muted:#626985;--line:#e5e7f1;
+--brand:#4047c8;--brand-ink:#fff;--brand-soft:#ecedfd;--sky:#14183a;--sky2:#343a9e;--on-sky:#fff;--sun:#f5a30b;--sun-soft:#fff1d4;
+--good:#0f7a4c;--good-soft:#dcf5e8;--bad:#c0332f;--bad-soft:#fde7e6;--cell:#5560de;--roof:#cfd4e6;
+--shadow:0 1px 2px rgba(20,24,58,.05),0 8px 24px -12px rgba(20,24,58,.14);--r:18px;
+--f-head:"Plus Jakarta Sans",system-ui,sans-serif;--f-body:"Plus Jakarta Sans",system-ui,sans-serif;--f-num:"Plus Jakarta Sans",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0e1d;--surface:#141832;--sunk:#1d2242;--ink:#eceefa;--muted:#9ba2c4;--line:#272d52;--brand:#9aa2ff;--brand-ink:#0b0e1d;--brand-soft:#23285a;--sky:#0b0e1d;--sky2:#262c78;--sun:#ffbe3d;--sun-soft:#3b2d10;--good:#5ed9a0;--good-soft:#103727;--bad:#ff938c;--bad-soft:#461d22;--cell:#7d89ff;--roof:#39426b;--shadow:0 0 0 transparent;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0e1d;--surface:#141832;--sunk:#1d2242;--ink:#eceefa;--muted:#9ba2c4;--line:#272d52;--brand:#9aa2ff;--brand-ink:#0b0e1d;--brand-soft:#23285a;--sky:#0b0e1d;--sky2:#262c78;--sun:#ffbe3d;--sun-soft:#3b2d10;--good:#5ed9a0;--good-soft:#103727;--bad:#ff938c;--bad-soft:#461d22;--cell:#7d89ff;--roof:#39426b;--shadow:0 0 0 transparent;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.55 var(--f-body);-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--f-head);margin:0;text-wrap:balance;line-height:1.2;letter-spacing:-.015em}
+h1{font-size:28px;font-weight:800}h2{font-size:17px;font-weight:700}h3{font-size:15px;font-weight:700}
+a{color:var(--brand)}
+svg.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100%}
+nav{background:var(--surface);border-right:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);height:100vh;overflow:auto;padding:18px 12px;padding-left:max(12px,env(safe-area-inset-left,0px))}
+.logo{font:800 20px var(--f-head);letter-spacing:-.02em;display:flex;gap:12px;align-items:center;padding:0 10px 10px}
+.logo i{width:18px;height:18px;border-radius:50%;background:linear-gradient(140deg,#ffd15c,#f58a0b);box-shadow:0 0 0 5px rgba(245,163,11,.2)}
+nav small{display:block;padding:14px 12px 4px;font-size:11px;font-weight:700;color:var(--muted)}
+nav .links a,nav .links button{display:flex;gap:11px;align-items:center;color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:12px;font-weight:600;font-size:13.5px}
+nav .links a:hover{background:var(--sunk);color:var(--ink)}
+nav .links a.on{background:var(--brand-soft);color:var(--brand)}
+nav .links button{width:100%;border:1px dashed var(--line);background:none;margin-top:14px;text-align:left}
+.menu-btn,#tabs{display:none}
+.work{min-width:0;padding-block:26px 60px;padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px))}
+#main{display:flex;flex-direction:column;gap:18px;max-width:1180px}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+.head p{margin:4px 0 0;color:var(--muted);max-width:65ch}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px;min-width:0;color:inherit;text-decoration:none;display:block}
+.kpi span{color:var(--muted);font-size:12px;font-weight:600;display:block}
+.kpi b{font:800 22px var(--f-num);font-variant-numeric:tabular-nums;letter-spacing:-.02em;display:block;overflow-wrap:anywhere;margin-top:2px}
+.kpi .chip{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand);margin-bottom:10px}
+.kpi .chip.sun{background:var(--sun-soft);color:var(--ink)}.kpi .chip.good{background:var(--good-soft);color:var(--good)}
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:24px;color:var(--on-sky);background:radial-gradient(120% 140% at 100% 0%,rgba(245,163,11,.38),transparent 48%),linear-gradient(150deg,#14183a,#353ba4);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:20px;align-items:end}
+.hero p{margin:0;opacity:.82;font-size:13px;font-weight:500}.hero h1{font-size:26px;margin:2px 0}
+.hero .fig{margin-top:18px}.hero .fig b{display:block;font:800 36px/1.15 var(--f-num);letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.hero svg{width:100%;height:auto;display:block}.hero svg text{fill:#fff;opacity:.85;font:600 11px var(--f-body)}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:10px}
+.quick:not(:has(button:not([hidden]))){display:none}
+.quick button{display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;padding:14px 6px;border-radius:var(--r);box-shadow:var(--shadow);font-size:12px;text-align:center;line-height:1.3}
+.quick button svg{width:40px;height:40px;padding:9px;border-radius:14px;background:var(--brand-soft);color:var(--brand)}
+button,.btn{font:600 13px var(--f-body);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:9px 15px;cursor:pointer;transition:transform .08s,border-color .15s}
+button:hover{border-color:var(--brand)}button:active{transform:scale(.97)}
+button.pri{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);box-shadow:0 6px 16px -8px var(--brand)}
+button.danger{color:var(--bad)}button.sm{padding:5px 10px;font-size:12px;border-radius:9px}
+button.on{background:var(--sun);border-color:var(--sun);color:#14183a}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:42px}
+button.wa,a.btn.wa{background:#0f7a4c;border-color:#0f7a4c;color:#fff}
+.clogo{width:34px;height:34px;object-fit:contain;background:#fff;border-radius:9px;padding:2px;flex:none}.clogo.lg{width:120px;height:120px;border:1px solid var(--line);border-radius:16px;padding:8px}
+.logo span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}
+.owe .big{display:block;font:800 30px/1.2 var(--f-num);font-variant-numeric:tabular-nums;color:var(--bad);overflow-wrap:anywhere}.owe .big.clear{color:var(--good)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+input,select,textarea{font:500 14px var(--f-body);color:var(--ink);background:var(--sunk);border:1px solid transparent;border-radius:12px;padding:10px 12px;width:100%;min-width:0}
+input:focus,select:focus,textarea:focus{background:var(--surface);border-color:var(--brand)}
+input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:var(--brand)}input[type=range]{padding:0;background:none;accent-color:var(--brand)}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:var(--muted);min-width:0}
+label.ck{display:flex;gap:10px;align-items:center}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px}
+.form .wide{grid-column:1/-1}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{text-align:left;font-weight:700;color:var(--muted);font-size:11.5px;border-bottom:1px solid var(--line);padding:8px 10px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:11px 10px;vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr[data-act]{cursor:pointer}tr[data-act]:hover td{background:var(--sunk)}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:11.5px;font-weight:700;background:var(--sunk);white-space:nowrap}
+.pill.good{background:var(--good-soft);color:var(--good)}.pill.bad{background:var(--bad-soft);color:var(--bad)}.pill.warn{background:var(--sun-soft);color:var(--ink)}
+.empty{color:var(--muted);padding:22px;text-align:center;background:var(--sunk);border-radius:14px;font-weight:500}
+.note{font-size:12px;color:var(--muted);margin:0}
+.banner{background:var(--sun-soft);border-radius:var(--r);padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;font-weight:500}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(210px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity}
+.col{background:var(--sunk);border-radius:var(--r);padding:10px;display:flex;flex-direction:column;gap:10px;min-width:0;scroll-snap-align:start}
+.col h3{display:flex;justify-content:space-between;font-size:13px;padding:2px 4px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:7px;overflow-wrap:anywhere}
+.tile button.t{border:0;border-radius:4px;background:none;padding:0;text-align:left;font-weight:700;font-size:14px}
+.bar{display:grid;grid-template-columns:minmax(90px,140px) 1fr minmax(18px,auto);gap:10px;align-items:center;font-size:13px;font-weight:500}
+.bar div{height:9px;background:var(--sunk);border-radius:99px;overflow:hidden}.bar div i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--brand),var(--cell))}
+.steps{display:flex;flex-direction:column;gap:8px}
+.prog{height:8px;background:var(--sunk);border-radius:9px;overflow:hidden}.prog i{display:block;height:100%;border-radius:9px;background:var(--good)}
+.results{display:grid;grid-template-columns:1fr auto;gap:7px 14px;background:var(--sunk);border-radius:14px;padding:14px 16px}
+.results b{font-variant-numeric:tabular-nums;font-weight:700;text-align:right;overflow-wrap:anywhere}
+canvas{display:block;width:100%;background:var(--sunk);border:1px solid var(--line);border-radius:14px;touch-action:none}
+.studio{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.studio>div{display:flex;flex-direction:column;gap:14px;min-width:0}
+svg text{fill:var(--muted);font:600 10px var(--f-num)}
+dialog{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:0;width:min(640px,calc(100% - 24px));max-height:88vh}
+dialog::backdrop{background:rgba(8,10,28,.55);backdrop-filter:blur(3px)}
+dialog form{display:flex;flex-direction:column;gap:14px;padding:22px}
+#toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:14px;font-weight:600;z-index:20;width:max-content;max-width:90vw}
+@media (max-width:960px){.studio{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){
+#app{display:block}
+nav{height:auto;border:0;background:var(--sky);color:#fff;z-index:12;padding:14px max(16px,env(safe-area-inset-right,0px)) 14px max(16px,env(safe-area-inset-left,0px));overflow:visible}
+.logo{padding:0 6px}
+nav .links{display:none}
+nav.open{position:fixed;inset:env(safe-area-inset-top,0px) 0 0;overflow:auto;padding-bottom:110px}
+nav.open .links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+nav.open .links small{grid-column:1/-1;color:#aab0dd;padding:8px 4px 0}
+nav.open .links small:empty{display:none}
+nav.open .links a,nav.open .links button{flex-direction:column;justify-content:center;text-align:center;gap:8px;background:rgba(255,255,255,.08);color:#fff;border:0;margin:0;padding:16px 6px;border-radius:18px;font-size:12px;line-height:1.3}
+nav.open .links a.on{background:var(--sun);color:#14183a}
+nav.open .links button{grid-column:1/-1;flex-direction:row}
+nav .links svg.ic{width:24px;height:24px}
+.work{padding-block:16px calc(104px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:13;background:var(--surface);border-top:1px solid var(--line);padding:8px max(8px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));box-shadow:0 -8px 24px -18px rgba(20,24,58,.35)}
+#tabs a,#tabs button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;font:700 11px var(--f-body);color:var(--muted);text-decoration:none;background:none;border:0;padding:0;border-radius:12px}
+#tabs svg.ic{width:52px;height:30px;padding:4px 15px;border-radius:99px}
+#tabs .on{color:var(--brand)}#tabs .on svg{background:var(--brand-soft)}
+#toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+.banner{padding:10px 12px;font-size:12.5px;gap:8px;border-radius:14px}.banner button{min-height:34px;padding:6px 12px;font-size:12px}
+button,.btn{min-height:42px}button.sm{min-height:34px}
+h1{font-size:24px}
+.head{align-items:flex-start;flex-direction:column}
+.card{padding:16px}
+.hero{grid-template-columns:minmax(0,1fr);padding:20px;gap:8px}.hero svg{max-width:340px;margin:0 auto}.hero .fig{margin-top:12px}.hero .fig b{font-size:32px}
+.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi b{font-size:19px}
+/* tables read as stacked cards on a phone */
+.tw{overflow:visible}
+table,tbody,tr,td{display:block;width:100%}thead{display:none}
+tr{background:var(--sunk);border-radius:14px;padding:12px 14px;margin-bottom:8px}tr:last-child{margin-bottom:0}
+td,td.n{display:flex;justify-content:space-between;gap:14px;align-items:baseline;border:0;padding:3px 0;text-align:right;white-space:normal;overflow-wrap:anywhere}
+td::before{content:attr(data-label);color:var(--muted);font-size:12px;font-weight:600;text-align:left;flex:none}
+td:first-child{display:block;text-align:left;font-weight:700;font-size:14px;padding-bottom:6px}td:first-child::before{content:none}
+td:not([data-label]):not(:first-child),td[data-label=""]{justify-content:flex-end}
+tr[data-act]:hover td{background:none}tr[data-act]:active{outline:2px solid var(--brand)}
+dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:24px 24px 0 0;border-width:1px 0 0;max-height:92vh}
+dialog form{padding:20px max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+}
+@media (max-width:360px){.quick{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .fig b{font-size:28px}}
+@media (prefers-reduced-motion:no-preference){dialog[open]{animation:rise .22s ease-out}@keyframes rise{from{transform:translateY(24px);opacity:0}}}
+#app.gated{display:block}#app.gated nav,#app.gated #tabs{display:none}
+#app.gated .work{min-height:100vh;background:radial-gradient(100% 60% at 80% 0%,rgba(245,163,11,.4),transparent 60%),linear-gradient(170deg,#14183a,#353ba4);padding-block:24px 40px}
+#app.gated #main{max-width:none}
+.authbox{max-width:420px;width:100%;margin:6vh auto 0;border-radius:26px;padding:26px 22px;border:0}
+.authbox::before{content:"";width:34px;height:34px;border-radius:50%;background:linear-gradient(140deg,#ffd15c,#f58a0b);box-shadow:0 0 0 9px rgba(245,163,11,.18);margin:6px 6px 8px}
+.authbox>.row{gap:6px}.authbox>.row button{flex:1 1 auto;padding-inline:8px;font-size:12px}
+</style>
+<div id="app"><nav aria-label="Sections"><div class="logo"><i></i>SunDesk</div><button type="button" class="menu-btn">Menu</button><div class="links" id="links"></div></nav><div class="work"><main id="main"></main></div></div>
+<dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
+<script src="jspdf.umd.min.js"></script><script src="config.js"></script><script src="supabase.js"></script><script src="cloud.js"></script>
+<script>
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>Number.isFinite(+v)?+v:0;
+const nf=(v,d=0)=>num(v).toLocaleString('en-IN',{maximumFractionDigits:d,minimumFractionDigits:d});
+const rs=v=>(num(v)<0?'-₹':'₹')+nf(Math.abs(Math.round(num(v))));
+const iso=d=>{const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+const today=()=>iso(new Date());
+const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+const fdate=s=>s?new Date(s+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'—';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const sum=(a,f)=>a.reduce((s,x)=>s+num(f(x)),0);
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+/* ---------- reference data (planning estimates) ---------- */
+const STATES={'Andhra Pradesh':1450,'Arunachal Pradesh':1150,'Assam':1150,'Bihar':1300,'Chhattisgarh':1350,'Delhi':1350,'Goa':1400,'Gujarat':1500,'Haryana':1350,'Himachal Pradesh':1350,'Jammu and Kashmir':1350,'Jharkhand':1300,'Karnataka':1450,'Kerala':1300,'Ladakh':1700,'Madhya Pradesh':1450,'Maharashtra':1400,'Manipur':1200,'Meghalaya':1150,'Mizoram':1200,'Nagaland':1150,'Odisha':1300,'Puducherry':1400,'Punjab':1350,'Rajasthan':1550,'Sikkim':1150,'Tamil Nadu':1400,'Telangana':1450,'Tripura':1150,'Uttar Pradesh':1300,'Uttarakhand':1350,'West Bengal':1250,'Chandigarh':1350,'Andaman and Nicobar Islands':1250,'Lakshadweep':1350,'Dadra and Nagar Haveli and Daman and Diu':1450};
+const LAT={'Andhra Pradesh':16.5,'Assam':26.1,'Bihar':25.6,'Chhattisgarh':21.3,'Delhi':28.6,'Goa':15.4,'Gujarat':23,'Haryana':29,'Himachal Pradesh':31.1,'Jammu and Kashmir':33.5,'Jharkhand':23.4,'Karnataka':13,'Kerala':10,'Ladakh':34.2,'Madhya Pradesh':23.3,'Maharashtra':19.1,'Odisha':20.3,'Punjab':31,'Rajasthan':26.9,'Tamil Nadu':11.1,'Telangana':17.4,'Uttar Pradesh':26.8,'Uttarakhand':30.3,'West Bengal':22.6};
+const SPECIAL=['Arunachal Pradesh','Assam','Manipur','Meghalaya','Mizoram','Nagaland','Sikkim','Tripura','Himachal Pradesh','Uttarakhand','Jammu and Kashmir','Ladakh','Andaman and Nicobar Islands','Lakshadweep'];
+const MF=(()=>{const a=[83,84,99,97,98,80,68,69,80,88,78,76],t=a.reduce((x,y)=>x+y);return a.map(v=>v/t)})();
+const SEGMENTS=['Residential','Housing society','Commercial','Industrial','Agricultural'];
+const LSTAGE=['New','Contacted','Site survey','Proposal sent','Negotiation','Won','Lost'];
+const PSTAGE=[['survey','Detailed site survey'],['design','Engineering design approved'],['apply','Portal / DISCOM application'],['feas','Feasibility approval'],['material','Material delivered'],['install','Structure, modules and wiring installed'],['inspect','DISCOM / CEIG inspection'],['meter','Net meter installed'],['commission','Commissioned'],['subsidy','Subsidy claim submitted'],['handover','Handover and warranty documents']];
+const DOCS=['Latest electricity bill','Identity proof','Property / roof ownership proof','Cancelled cheque','Society / owner NOC','Net-metering agreement','Warranty cards','Completion report'];
+
+function subsidyFor(segment,state,kw){
+  kw=num(kw);const sp=SPECIAL.includes(state);
+  if(segment==='Residential'){const a=sp?33000:30000,b=sp?19800:18000;return Math.round(Math.min(kw,2)*a+Math.max(0,Math.min(kw,3)-2)*b)}
+  if(segment==='Housing society')return Math.round(Math.min(kw,500)*(sp?19800:18000));
+  return 0;
+}
+function emi(p,rate,n){p=num(p);n=num(n);const r=num(rate)/1200;if(n<=0)return 0;if(r===0)return p/n;return p*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1)}
+function cashflow({kw,yld,tariff,esc:es,net,om,years=25}){
+  let cum=-net,payback=null,rows=[],gen=0;
+  for(let y=1;y<=years;y++){
+    const g=kw*yld*(1-0.02*Math.min(1,y-1))*(1-0.0055*Math.max(0,y-2));
+    const s=g*tariff*Math.pow(1+es/100,y-1)-num(om)*kw*Math.pow(1.05,y-1);
+    if(payback===null&&cum+s>=0&&s>0)payback=y-1+(-cum)/s;
+    cum+=s;gen+=g;rows.push({y,g,s,cum});
+  }
+  return {rows,payback,gen,total:cum};
+}
+function barChart(vals,labels,fmt,alt){
+  const W=640,H=170,max=Math.max(0,...vals),min=Math.min(0,...vals),sp=(max-min)||1,bw=(W-10)/vals.length;
+  const Y=v=>16+(max-v)/sp*(H-34);
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(alt)}"><line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)"/>`+
+   vals.map((v,i)=>`<rect x="${5+i*bw+1}" width="${Math.max(1,bw-3)}" y="${Math.min(Y(v),Y(0))}" height="${Math.abs(Y(v)-Y(0))}" rx="3" fill="var(${v<0?'--bad':'--cell'})"><title>${esc(labels[i])}: ${esc(fmt(v))}</title></rect>`+(vals.length<=14||i%4===0?`<text x="${5+i*bw+bw/2}" y="${H-4}" text-anchor="middle">${esc(labels[i])}</text>`:'')).join('')+
+   `<text x="${W}" y="10" text-anchor="end">max ${esc(fmt(max))}</text></svg>`;
+}
+
+/* ---------- store: shared database when available, this browser otherwise ---------- */
+const COLLS=['leads','surveys','designs','proposals','loans','projects','tasks','vendors','items','pos','moves','invoices','payments','expenses','amcs','tickets','readings','config'];
+const S={data:Object.fromEntries(COLLS.map(c=>[c,{}])),db:null,mode:'connecting',readOnly:false,chains:{},overlay:{},active:0,waiting:[]};
+const LS='sundesk-data-v1';
+const all=c=>Object.entries(S.data[c]).map(([id,d])=>({...d,id}));
+const get=(c,id)=>S.data[c][id]?{...S.data[c][id],id}:null;
+const cfg=()=>({company:'Your Solar Company',address:'',phone:'',email:'',gstin:'',state:'Maharashtra',pricePerW:55,gstPct:8.9,tariff:9,escalation:3,om:500,team:'Owner',surveyFields:'',terms:'40% advance, 50% on material delivery, 10% on commissioning.\nQuotation valid for 15 days.\nSubsidy is paid by the government to the customer and is subject to scheme rules and approval.',...(S.data.config.main||{})});
+function saveLocal(){try{const j=JSON.stringify(S.data);if(window.AndroidBridge){if(!AndroidBridge.store(j))throw 0}else localStorage.setItem(LS,j)}catch(e){toast('This browser could not save. Download a backup now.')}}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const slot=()=>S.active<4?(S.active++,Promise.resolve()):new Promise(r=>S.waiting.push(r));
+const release=()=>{const n=S.waiting.shift();if(n)n();else S.active--};
+function writeOp(c,id,body){
+  const key=c+'/'+id,mark={body};S.overlay[key]=mark;
+  S.chains[key]=(S.chains[key]||Promise.resolve()).then(async()=>{
+    await slot();
+    try{
+      const ref=S.db.collection(c).doc(id);
+      for(let n=0;;n++){
+        try{await(body===null?ref.delete():ref.set(body));break}
+        catch(e){if(n<4&&e&&(e.code==='unavailable'||e.code==='resource_exhausted'))await wait(600*(n+1)+Math.random()*400);else throw e}
+      }
+    }catch(e){
+      if(e&&e.code==='invalid_argument')toast('Not saved. You may have view-only access, or the record is too large.');
+      else if(e&&e.code==='quota_exceeded')toast('Not saved. The database is full. Delete old records.');
+      else toast('Not saved. Check your connection and try again.');
+    }finally{release();if(S.overlay[key]===mark)delete S.overlay[key]}
+  });
+}
+function withPending(c,docs){
+  for(const [key,m] of Object.entries(S.overlay)){const [k,id]=key.split('/');if(k!==c)continue;if(m.body===null)delete docs[id];else docs[id]=m.body}
+  return docs;
+}
+function put(c,doc){
+  if(S.cloud){const {id=uid(),...b}=doc;return window.SunCloud.put(c,id,JSON.parse(JSON.stringify(b)))}
+  if(S.mode==='connecting'){toast('Still connecting. Try again in a moment.');return null}
+  if(S.readOnly){toast('You have view-only access.');return null}
+  const {id=uid(),...body}=doc;
+  const clean=JSON.parse(JSON.stringify(body));
+  S.data[c]={...S.data[c],[id]:clean};
+  if(S.db)writeOp(c,id,clean);else saveLocal();
+  scheduleRender();return id;
+}
+function del(c,id){
+  if(S.cloud){window.SunCloud.del(c,id);return}
+  if(S.mode==='connecting'||S.readOnly){toast('You cannot change data right now.');return}
+  const n={...S.data[c]};delete n[id];S.data[c]=n;
+  if(S.db)writeOp(c,id,null);else saveLocal();
+  scheduleRender();
+}
+async function initStore(){
+  if(window.SunCloud?.configured()){await window.SunCloud.start();return}
+  let db=null,user=null;
+  if(window.claude&&window.claude.use){
+    try{db=await window.claude.use('db');user=await window.claude.use('user')}catch(e){db=null}
+  }
+  if(db){
+    S.db=db;S.mode='shared';
+    try{if(user&&(await user.can('data.write'))===false)S.readOnly=true}catch(e){}
+    const waiting=new Set(COLLS);
+    const timer=setTimeout(()=>{S.slow=true;scheduleRender()},10000);
+    S.loading=true;
+    COLLS.forEach(c=>db.collection(c).limit(1000).onSnapshot(q=>{
+      S.data[c]=withPending(c,Object.fromEntries(q.docs.map(d=>[d.id,d.data()])));
+      if(q.size>=1000)S.full=c;
+      if(!q.metadata.fromCache){waiting.delete(c);if(!waiting.size){S.loading=false;S.slow=false;clearTimeout(timer)}}
+      scheduleRender();
+    },()=>{waiting.delete(c);S.error=true;S.loading=waiting.size>0;scheduleRender()}));
+  }else{
+    S.mode='local';
+    try{const raw=JSON.parse((window.AndroidBridge?AndroidBridge.load():localStorage.getItem(LS))||'null');if(raw)COLLS.forEach(c=>S.data[c]=raw[c]||{})}catch(e){}
+  }
+  scheduleRender();
+}
+
+/* ---------- files ---------- */
+let dlCap;
+async function saveFile(filename,data){
+  try{
+    if(window.AndroidBridge){
+      const r=new FileReader();r.onload=()=>AndroidBridge.save(filename,String(r.result).split(',')[1]||'');r.readAsDataURL(data instanceof Blob?data:new Blob([data]));
+    }else if(window.claude&&window.claude.use){
+      if(dlCap===undefined)dlCap=await window.claude.use('downloads');
+      if(!dlCap){toast('Downloads are not available in this view.');return}
+      await dlCap.save({filename,data});
+    }else{
+      const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    }
+  }catch(e){if(e&&e.code!=='declined')toast('Could not save the file. Try again.')}
+}
+const csvCell=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s)&&!/^-?\d+(\.\d+)?$/.test(s))s="'"+s;return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+const toCSV=(head,rows)=>[head,...rows].map(r=>r.map(csvCell).join(',')).join('\n');
+function parseCSV(t){const out=[];let row=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===','){row.push(c);c=''}else if(ch==='\n'){row.push(c);out.push(row);row=[];c=''}else if(ch!=='\r')c+=ch}if(c||row.length){row.push(c);out.push(row)}return out.filter(r=>r.some(x=>x.trim()))}
+async function copyText(t){if(window.AndroidBridge){AndroidBridge.copy(t);toast('Copied');return}try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){openDialog(`<h2>Copy this message</h2><textarea rows="8" readonly id="cp">${esc(t)}</textarea><div class="row"><button type="button" data-act="close">Close</button></div>`);$('#cp').select()}}
+
+/* ---------- roles (everything is allowed outside cloud mode) ---------- */
+const can=(c,op='write')=>!S.cloud||window.SunCloud.can(c,op);
+const sees=c=>can(c,'read');
+
+/* ---------- UI helpers ---------- */
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3500)}
+function openDialog(html,onSubmit){
+  const d=$('#dlg');d.innerHTML=`<form novalidate>${html}</form>`;
+  d.firstChild.onsubmit=e=>{e.preventDefault();if(onSubmit&&onSubmit(e.target)!==false)d.close()};
+  window.SunCloud?.prune(d);
+  if(!d.open)d.showModal();
+}
+function fieldHTML(f,v){
+  const val=v??f.def??'',id='fld_'+f.k;
+  if(f.type==='checkbox')return `<label class="ck"><input type="checkbox" id="${id}" name="${esc(f.k)}" ${val?'checked':''}> ${esc(f.label)}</label>`;
+  let inp;
+  if(f.type==='select'){let o=(f.options||[]).map(x=>Array.isArray(x)?x:[x,x]);if(f.blank!==undefined)o=[['',f.blank],...o];inp=`<select id="${id}" name="${esc(f.k)}" ${f.req?'required':''}>${o.map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(val)?'selected':''}>${esc(b)}</option>`).join('')}</select>`}
+  else if(f.type==='textarea')inp=`<textarea id="${id}" name="${esc(f.k)}" rows="${f.rows||3}">${esc(val)}</textarea>`;
+  else inp=`<input id="${id}" name="${esc(f.k)}" type="${f.type||'text'}" value="${esc(val)}" ${f.type==='number'?'step="any" inputmode="decimal"':''} ${f.req?'required':''}>`;
+  return `<label class="f ${f.type==='textarea'?'wide':''}">${esc(f.label)}${f.req?' *':''}${inp}</label>`;
+}
+function readFields(form,fields){
+  const o={};
+  for(const f of fields){const el=form.elements[f.k];if(!el)continue;
+    o[f.k]=f.type==='checkbox'?el.checked:f.type==='number'?(el.value===''?'':num(el.value)):el.value.trim();
+    if(f.req&&(o[f.k]===''||o[f.k]==null)){toast('Fill in '+f.label);el.focus();return null}}
+  return o;
+}
+function openForm({title,fields,values={},onSave,onDelete,extra=''}){
+  openDialog(`<h2>${esc(title)}</h2><div class="form">${fields.map(f=>fieldHTML(f,values[f.k])).join('')}</div>${extra}
+  <div class="row"><button class="pri" type="submit">Save</button><button type="button" data-act="close">Cancel</button>${onDelete?'<button type="button" class="danger" id="delbtn">Delete</button>':''}</div>`,
+  form=>{const o=readFields(form,fields);if(!o)return false;return onSave(o,form)});
+  const b=$('#delbtn');if(b)b.onclick=()=>{if(b.dataset.sure){onDelete();$('#dlg').close()}else{b.dataset.sure=1;b.textContent='Tap again to delete'}};
+}
+function table(cols,rows,{act,empty='Nothing here yet.'}={}){
+  if(!rows.length)return `<div class="empty">${esc(empty)}</div>`;
+  return `<div class="tw"><table><thead><tr>${cols.map(c=>`<th class="${c.n?'n':''}">${esc(c.h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr ${act?`data-act="${act}" data-id="${esc(r.id)}" tabindex="0"`:''}>${cols.map(c=>`<td class="${c.n?'n':''}" data-label="${esc(c.h)}">${c.v(r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+const pill=(t,k='')=>`<span class="pill ${k}">${esc(t)}</span>`;
+const head=(t,s,btns='')=>`<div class="head"><div><h1>${esc(t)}</h1><p>${esc(s)}</p></div><div class="row">${btns}</div></div>`;
+const btn=(act,label,{id,cls=''}={})=>`<button type="button" class="${cls}" data-act="${act}" ${id!=null?`data-id="${esc(id)}"`:''}>${esc(label)}</button>`;
+const kpis=a=>`<div class="kpis">${a.map(([l,v])=>`<div class="kpi"><span>${esc(l)}</span><b>${esc(v)}</b></div>`).join('')}</div>`;
+const results=a=>`<div class="results">${a.map(([l,v])=>`<span>${esc(l)}</span><b>${esc(v)}</b>`).join('')}</div>`;
+
+/* company logo: only an embedded PNG or JPEG is ever shown, whatever the stored record says */
+const logo=()=>{const l=cfg().logo;return typeof l==='string'&&l.length<150000&&/^data:image\/(png|jpeg);base64,[A-Za-z0-9+\/]+={0,2}$/.test(l)?l:''};
+function pdfLogo(doc,x,y,size){try{const l=logo(),i=doc.getImageProperties(l),k=(size-3)/Math.max(i.width,i.height),w=i.width*k,h=i.height*k;doc.setFillColor(255,255,255);doc.roundedRect(x,y,size,size,2,2,'F');doc.addImage(l,i.fileType,x+(size-w)/2,y+(size-h)/2,w,h)}catch(e){}}
+function brand(){const el=$('.logo'),l=logo(),k=l+'|'+(l?cfg().company:'');if(!el||el.dataset.k===k)return;el.dataset.k=k;el.innerHTML=l?`<img class="clogo" src="${l}" alt=""><span>${esc(cfg().company)}</span>`:'<i></i>SunDesk'}
+
+/* lookups */
+const leadName=id=>get('leads',id)?.name||'—';
+const projName=id=>get('projects',id)?.name||'—';
+const leadOpts=()=>all('leads').sort((a,b)=>String(a.name).localeCompare(b.name)).map(l=>[l.id,l.name]);
+const projOpts=()=>all('projects').map(p=>[p.id,p.name]);
+const teamOpts=()=>S.cloud?window.SunCloud.teamOpts():String(cfg().team).split(',').map(s=>s.trim()).filter(Boolean).map(s=>[s,s]);
+const team=()=>teamOpts().map(o=>o[0]);
+const who=v=>S.cloud?window.SunCloud.who(v):(v||'');
+
+/* ---------- router ---------- */
+const ROUTES={},ACT={};
+const ICON={
+home:'M4 11 12 4l8 7M6 10v10h12V10M10 20v-6h4v6',
+leads:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20c0-3.5 2.700-5.500 6-5.500s6 2 6 5.500M16 5a3 3 0 0 1 0 6M17.500 15c2.200.6 3.500 2.400 3.500 5',
+survey:'M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.800 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',
+design:'M5 5h14l2 11H3zM12 5v11M4 10.500h16M12 16v4M8 20h8',
+proposal:'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',
+loan:'M3 9l9-5 9 5zM5 10v8M10 10v8M14 10v8M19 10v8M3 21h18',
+project:'M4 8h16v12H4zM9 8V5h6v3M4 13h16',
+task:'M5 4h14v16H5zM8.500 12l2.500 2.500 4.500-5',
+stock:'M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9',
+books:'M7 5h11M7 9h11M7 5c8 0 8 9 0 9l7 6',
+care:'M14.500 6.500a4 4 0 0 0 5 5L11 20a2.100 2.100 0 0 1-3-3l8.500-8.500M14.500 6.500a4 4 0 0 1 4-3l-2 3 1.500 1.500 3-2',
+customer:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.600-6 8-6s8 2 8 6',
+calc:'M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01',
+company:'M4 21V5l9-2v18M13 9h7v12H4M8 8h1M8 12h1M8 16h1M16 13h1M16 17h1',
+more:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+plus:'M12 5v14M5 12h14',cloud:'M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.5 1.500A3.300 3.300 0 0 1 17.500 18z'};
+const icon=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]||ICON.more}"/></svg>`;
+const PAGE_ICON={dashboard:'home',leads:'leads',surveys:'survey',design:'design',proposals:'proposal',loans:'loan',projects:'project',tasks:'task',procurement:'stock',books:'books',om:'care',customer:'customer',calculators:'calc',company:'company',team:'leads',platform:'company'};
+const TABS=[['dashboard','Home'],['leads','Leads'],['projects','Projects'],['tasks','Tasks']];
+const NAV=[['',[['dashboard','Dashboard']]],['Sell',[['leads','Leads & CRM'],['surveys','Site surveys'],['design','Design studio'],['proposals','Proposals'],['loans','Loans & EMI']]],['Deliver',[['projects','Projects'],['tasks','Tasks'],['procurement','Procurement & stock']]],['Money',[['books','Books']]],['Care',[['om','O&M'],['customer','Customer view']]],['Tools',[['calculators','Calculators'],['company','Company & data']]]];
+const allowed=r=>!S.cloud||window.SunCloud.allowed(r);
+const route=()=>{const h=location.hash.slice(1);return ROUTES[h]&&allowed(h)?h:allowed('dashboard')?'dashboard':'platform'};
+let queued=false,dirty=false;
+function scheduleRender(){if(queued)return;queued=true;setTimeout(()=>{queued=false;
+  const a=document.activeElement;
+  if(a&&a.closest&&a.closest('#main')&&a.matches('input:not([type=checkbox]):not([type=range]),textarea,select')){dirty=true;return}
+  render()},0)}
+function render(){
+  dirty=false;
+  const gate=window.SunCloud?.gate();$('#app').classList.toggle('gated',!!gate);
+  brand();
+  if(gate){$('#main').innerHTML=gate.html;gate.after?.();return}
+  const r=route();
+  if(S.cloud){$$('#links a').forEach(a=>a.hidden=!allowed(a.hash.slice(1)));
+    $$('#links small').forEach(h=>{let n=h.nextElementSibling,any=false;for(;n&&n.tagName==='A';n=n.nextElementSibling)any||=!n.hidden;h.hidden=!any})}
+  $$('nav a,#tabs a').forEach(a=>a.classList.toggle('on',a.hash==='#'+r));
+  if(S.cloud)$$('#tabs a').forEach(a=>a.hidden=!allowed(a.hash.slice(1)));
+  $('#tabs button').classList.toggle('on',!TABS.some(t=>t[0]===r));
+  const setup=$('#cloudsetup');if(setup)setup.hidden=!!S.cloud;
+  let banner='';
+  if(S.mode==='connecting')banner='<div class="banner">Connecting to your data…</div>';
+  else if(S.error)banner='<div class="banner">Some records could not be loaded. Reload the page to try again.</div>';
+  else if(S.slow)banner='<div class="banner">The database has not answered yet. What you see may be out of date.</div>';
+  else if(S.full)banner=`<div class="banner">The ${esc(S.full)} list has reached 1,000 records, so totals may be incomplete. Download a backup and remove old records.</div>`;
+  else if(S.readOnly)banner='<div class="banner">You have view-only access. Changes will not be saved.</div>';
+  else if(!S.loading&&!all('leads').length&&!all('projects').length&&(!S.cloud||window.SunCloud.manager()))banner=`<div class="banner"><span>Your workspace is empty. Add your first lead, or load made-up example records to try every screen.</span><span class="row">${btn('demo-load','Load example data',{cls:'pri'})}${btn('lead-new','Add a lead')}</span></div>`;
+  else if(all('leads').some(l=>l.ex)&&(!S.cloud||window.SunCloud.manager()))banner=`<div class="banner"><span>Records marked “(example)” are made up.</span>${btn('demo-clear','Remove example data')}</div>`;
+  const m=$('#main'),view=ROUTES[r];
+  m.innerHTML=banner+view.html();
+  view.after&&view.after(m);
+  window.SunCloud?.prune(m);
+}
+window.appBack=()=>{
+  const d=$('#dlg'),n=$('nav');
+  if(d.open){d.close();return true}
+  if(n.classList.contains('open')){n.classList.remove('open');return true}
+  if(route()==='projects'&&projSel){ACT['proj-back']();return true}
+  if(route()!=='dashboard'){location.hash='#dashboard';return true}
+  return false;
+};
+function boot(){
+  window.SunCloud?.setup();
+  $('#links').innerHTML=NAV.map(([g,l])=>(g?`<small>${g}</small>`:'')+l.map(([h,t])=>`<a href="#${h}">${icon(PAGE_ICON[h])}<span>${t}</span></a>`).join('')).join('')+
+    (window.SunCloud&&!window.SunCloud.configured()?`<button type="button" id="cloudsetup" data-act="cl-connect">${icon('cloud')}<span>Set up team login</span></button>`:'');
+  const bar=document.createElement('div');bar.id='tabs';bar.setAttribute('role','navigation');bar.setAttribute('aria-label','Main');
+  bar.innerHTML=TABS.map(([h,t])=>`<a href="#${h}">${icon(PAGE_ICON[h])}<span>${t}</span></a>`).join('')+`<button type="button">${icon('more')}<span>More</span></button>`;
+  $('#app').appendChild(bar);
+  bar.onclick=e=>{const n=$('nav');if(e.target.closest('button'))n.classList.toggle('open');else n.classList.remove('open')};
+  document.addEventListener('click',e=>{if(e.target.closest('#links a,#links button'))$('nav').classList.remove('open')});
+  const nav=$('nav');$('.menu-btn').onclick=()=>nav.classList.toggle('open');
+  addEventListener('hashchange',()=>{nav.classList.remove('open');document.activeElement?.blur();render();scrollTo(0,0)});
+  document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t||t.matches('input,select'))return;if(t.dataset.act==='close'){$('#dlg').close();return}ACT[t.dataset.act]?.(t.dataset.id,t,e)});
+  document.addEventListener('change',e=>{const t=e.target.closest('input[data-act],select[data-act]');if(t){t.blur();ACT[t.dataset.act]?.(t.dataset.id,t,e)}});
+  document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-act]'))e.target.click()});
+  document.addEventListener('focusout',()=>{if(dirty)scheduleRender()});
+  render();initStore();
+}
+
+/* ---------- dashboard ---------- */
+/* today's daylight for the company's state: length from latitude; the sun's place on the arc is approximate */
+function sunArc(){
+  const now=new Date(),doy=Math.floor((now-new Date(now.getFullYear(),0,0))/864e5),lat=(LAT[cfg().state]||20)*RAD;
+  const dec=23.45*RAD*Math.sin(RAD*360*(284+doy)/365),half=Math.acos(Math.max(-1,Math.min(1,-Math.tan(lat)*Math.tan(dec))))/RAD/15;
+  const t=(now.getHours()+now.getMinutes()/60-(12-half))/(2*half),up=t>0&&t<1,a=Math.PI*(1-Math.max(0,Math.min(1,t))),x=150+120*Math.cos(a),y=118-96*Math.sin(a);
+  return `<svg viewBox="0 0 300 148" role="img" aria-label="About ${(2*half).toFixed(1)} hours of daylight today"><path d="M30 118A120 96 0 0 1 270 118" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round"/><line x1="8" x2="292" y1="118" y2="118" stroke="#fff" stroke-opacity=".28"/>${up?`<circle cx="${x}" cy="${y}" r="19" fill="#ffbe3d" opacity=".25"/><circle cx="${x}" cy="${y}" r="10" fill="#ffbe3d"/>`:''}<text x="150" y="140" text-anchor="middle">≈ ${(2*half).toFixed(1)} h daylight today · ${esc(cfg().state)}</text></svg>`;
+}
+ROUTES.dashboard={html(){
+  const L=all('leads'),P=all('projects'),T=all('tasks'),open=L.filter(l=>!['Won','Lost'].includes(l.stage));
+  const due=T.filter(t=>!t.done&&t.due&&t.due<=today());
+  const low=all('items').filter(i=>stockOf(i.id)<=num(i.reorder));
+  const done=P.filter(p=>p.steps?.commission);
+  const max=Math.max(1,...LSTAGE.map(s=>L.filter(l=>l.stage===s).length));
+  const follow=open.filter(l=>l.followUp).sort((a,b)=>a.followUp.localeCompare(b.followUp)).slice(0,6);
+  const K=[['leads','Open pipeline',rs(sum(open,l=>l.value))],['projects','Capacity in projects',nf(sum(P,p=>p.kw),1)+' kWp'],['projects','Commissioned',nf(sum(done,p=>p.kw),1)+' kWp'],['invoices','Pending from customers',rs(seesMoney()?pendingAll():sum(all('invoices'),invDue))],['tasks','Tasks due or overdue',String(due.length)],['tickets','Open service tickets',String(all('tickets').filter(t=>t.status!=='Closed').length)]].filter(k=>sees(k[0])).map(k=>[k[1],k[2]]);
+  const hour=new Date().getHours(),hi=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
+  const lead=['Pending from customers','Open pipeline','Tasks due or overdue'].map(n=>K.find(k=>k[0]===n)).find(Boolean)||K[0],rest=K.filter(k=>k!==lead);
+  const LOOK={'Open pipeline':['leads',''],'Capacity in projects':['design','sun'],'Commissioned':['task','good'],'Pending from customers':['books','good'],'Tasks due or overdue':['task','sun'],'Open service tickets':['care','']};
+  const LINK={'Open pipeline':'leads','Capacity in projects':'projects','Commissioned':'projects','Pending from customers':'books','Tasks due or overdue':'tasks','Open service tickets':'om'};
+  const QUICK=[['lead-new','New lead','leads','leads'],['survey-new','Site survey','survey','surveys'],['prop-new','Proposal','proposal','proposals'],['task-new','New task','task','tasks']].filter(q=>sees(q[3]));
+  return `<section class="hero"><div><p>${hi} · ${esc(fdate(today()))}</p><h1>${esc(cfg().company)}</h1>${lead?`<div class="fig"><p>${esc(lead[0])}</p><b>${esc(lead[1])}</b>${lead[0]==='Pending from customers'?`<p>${esc(rs(sum(all('invoices'),invDue)))} invoiced and unpaid</p>`:''}</div>`:''}</div>${sunArc()}</section>
+  ${QUICK.length?`<div class="quick">${QUICK.map(([act,label,ic])=>`<button type="button" data-act="${act}">${icon(ic)}${label}</button>`).join('')}</div>`:''}`+
+  (rest.length?`<div class="kpis">${rest.map(([l,v])=>`<a class="kpi" href="#${LINK[l]}"><div class="chip ${LOOK[l][1]}">${icon(LOOK[l][0])}</div><span>${esc(l)}</span><b>${esc(v)}</b></a>`).join('')}</div>`:'')+
+  `<div class="grid"><div class="card" ${sees('leads')?'':'hidden'}><h2>Sales pipeline</h2>${LSTAGE.map(s=>{const n=L.filter(l=>l.stage===s).length;return `<div class="bar"><span>${s}</span><div><i style="width:${n/max*100}%"></i></div><b>${n}</b></div>`}).join('')}</div>
+  <div class="card" ${sees('leads')?'':'hidden'}><h2>Follow-ups</h2>${table([{h:'Lead',v:l=>esc(l.name)},{h:'Date',v:l=>pill(fdate(l.followUp),l.followUp<today()?'bad':l.followUp===today()?'warn':'')}],follow,{act:'lead-open',empty:'No follow-ups scheduled.'})}</div>
+  <div class="card" ${sees('projects')?'':'hidden'}><h2>Projects in progress</h2>${table([{h:'Project',v:p=>esc(p.name)},{h:'Next step',v:p=>esc(nextStep(p))},{h:'Done',n:1,v:p=>progress(p)+'%'}],P.filter(p=>progress(p)<100).slice(0,6),{act:'proj-open',empty:'No active projects.'})}</div>
+  <div class="card"><h2>Needs attention</h2>${table([{h:'Item',v:x=>esc(x.t)},{h:'Status',v:x=>pill(x.s,x.k)}],[...due.map(t=>({id:t.id,t:t.title,s:'Task due '+fdate(t.due),k:'bad'})),...low.map(i=>({id:i.id,t:i.name,s:'Low stock: '+nf(stockOf(i.id))+' '+(i.unit||''),k:'warn'}))].slice(0,8),{empty:'Nothing overdue and stock is above reorder levels.'})}</div></div>`;
+}};
+
+/* ---------- leads ---------- */
+const leadFields=()=>[{k:'name',label:'Customer name',req:1},{k:'phone',label:'Phone',type:'tel'},{k:'email',label:'Email',type:'email'},{k:'city',label:'City'},{k:'state',label:'State',type:'select',options:Object.keys(STATES).sort(),def:cfg().state},{k:'segment',label:'Segment',type:'select',options:SEGMENTS},{k:'source',label:'Source',type:'select',options:['Referral','Walk-in','Website','IndiaMART','Social media','Campaign','Channel partner','Other']},{k:'stage',label:'Stage',type:'select',options:LSTAGE},{k:'kw',label:'Expected size (kWp)',type:'number'},{k:'value',label:'Deal value (₹)',type:'number'},{k:'units',label:'Monthly units (kWh)',type:'number'},{k:'tariff',label:'Tariff (₹/unit)',type:'number',def:cfg().tariff},{k:'followUp',label:'Next follow-up',type:'date'},{k:'owner',label:'Assigned to',type:'select',options:teamOpts()}];
+function leadForm(id){const l=id&&get('leads',id);openForm({title:l?'Edit lead':'New lead',fields:leadFields(),values:l||{},onSave:o=>{put('leads',{...(l||{created:today(),notes:[]}),...o})},onDelete:l&&(()=>del('leads',id))})}
+ACT['lead-new']=()=>leadForm();
+ACT['lead-edit']=id=>leadForm(id);
+ACT['lead-open']=id=>{
+  const l=get('leads',id);if(!l)return;
+  openDialog(`<h2>${esc(l.name)}</h2><div class="row">${pill(l.stage,l.stage==='Won'?'good':l.stage==='Lost'?'bad':'warn')}${pill(l.segment||'')}<span>${esc(l.phone)}</span><span>${esc(l.email)}</span></div>
+  ${results([['Location',[l.city,l.state].filter(Boolean).join(', ')||'—'],['Expected size',nf(l.kw,1)+' kWp'],['Deal value',rs(l.value)],['Next follow-up',fdate(l.followUp)],['Source',l.source||'—'],['Owner',who(l.owner)||'—']])}
+  <div class="row">${btn('lead-edit','Edit',{id,cls:'pri'})}${btn('survey-for','Site survey',{id})}${btn('design-for','Design roof',{id})}${btn('prop-for','Create proposal',{id})}${btn('lead-wa','Copy follow-up message',{id})}</div>
+  <h3>Activity</h3><div class="row" style="flex-wrap:nowrap"><input id="note" placeholder="Call summary, next action…" aria-label="Activity note">${btn('lead-note','Add',{id})}</div>
+  <div class="steps">${(l.notes||[]).slice().reverse().map(n=>`<div><span class="note">${esc(fdate(n.at))}</span><br>${esc(n.text)}</div>`).join('')||'<span class="note">No activity logged.</span>'}</div>
+  <div class="row">${btn('close','Close')}</div>`,()=>{ACT['lead-note'](id);return false});
+};
+ACT['lead-note']=id=>{const t=$('#note').value.trim();if(!t)return;const l=get('leads',id);put('leads',{...l,notes:[...(l.notes||[]),{at:today(),text:t}].slice(-100)});ACT['lead-open'](id)};
+ACT['lead-wa']=id=>{const l=get('leads',id),c=cfg();copyText(`Namaste ${l.name}, this is ${c.company}. Following up on your ${nf(l.kw,1)} kW rooftop solar enquiry. When is a good time to talk? ${c.phone}`)};
+ACT['lead-move']=(id,el)=>{const l=get('leads',id);put('leads',{...l,stage:el.value})};
+let leadView='board',leadQ='';
+function leadList(){
+  const L=all('leads').filter(l=>[l.name,l.city,l.phone,l.source,who(l.owner)].join(' ').toLowerCase().includes(leadQ.toLowerCase()));
+  if(leadView==='table')return table([{h:'Name',v:l=>esc(l.name)},{h:'Phone',v:l=>esc(l.phone)},{h:'City',v:l=>esc(l.city)},{h:'Segment',v:l=>esc(l.segment)},{h:'Stage',v:l=>pill(l.stage)},{h:'kWp',n:1,v:l=>nf(l.kw,1)},{h:'Value',n:1,v:l=>rs(l.value)},{h:'Follow-up',v:l=>fdate(l.followUp)}],L,{act:'lead-open',empty:'No leads match.'});
+  return `<div class="board">${LSTAGE.map(s=>{const x=L.filter(l=>l.stage===s);return `<div class="col"><h3><span>${s}</span><span>${x.length}</span></h3>${x.map(l=>`<div class="tile"><button type="button" class="t" data-act="lead-open" data-id="${esc(l.id)}">${esc(l.name)}</button><span class="note">${esc(l.city)} · ${nf(l.kw,1)} kWp · ${rs(l.value)}</span><select data-act="lead-move" data-id="${esc(l.id)}" aria-label="Stage for ${esc(l.name)}">${LSTAGE.map(o=>`<option ${o===s?'selected':''}>${o}</option>`).join('')}</select></div>`).join('')}</div>`}).join('')}</div>`;
+}
+ACT['lead-view']=v=>{leadView=v;render()};
+ACT['lead-export']=()=>saveFile('leads.csv',toCSV(['name','phone','email','city','state','segment','source','stage','kw','value','followUp'],all('leads').map(l=>[l.name,l.phone,l.email,l.city,l.state,l.segment,l.source,l.stage,l.kw,l.value,l.followUp])));
+ACT['lead-import']=()=>openForm({title:'Import leads from CSV',fields:[{k:'csv',label:'Paste CSV. First row: name,phone,email,city,state,segment,source,kw,value',type:'textarea',rows:9,req:1}],onSave:o=>{
+  const [h,...rows]=parseCSV(o.csv);const keys=(h||[]).map(x=>x.trim().toLowerCase());
+  if(!keys.includes('name')){toast('The first row needs a "name" column.');return false}
+  let n=0;rows.slice(0,200).forEach(r=>{const g=k=>(r[keys.indexOf(k)]||'').trim();if(!g('name'))return;n++;
+    put('leads',{name:g('name'),phone:g('phone'),email:g('email'),city:g('city'),state:STATES[g('state')]?g('state'):cfg().state,segment:SEGMENTS.includes(g('segment'))?g('segment'):'Residential',source:g('source')||'Other',stage:'New',kw:num(g('kw')),value:num(g('value')),tariff:cfg().tariff,created:today(),notes:[]})});
+  toast(n+' leads imported');
+}});
+ROUTES.leads={html(){return head('Leads & CRM','Every enquiry from first call to won deal.',btn('lead-new','New lead',{cls:'pri'})+btn('lead-import','Import CSV')+btn('lead-export','Export CSV'))+
+  `<div class="row"><input id="lq" type="search" placeholder="Search name, city, phone, owner" aria-label="Search leads" value="${esc(leadQ)}" style="max-width:320px"><button type="button" class="${leadView==='board'?'on':''}" data-act="lead-view" data-id="board">Board</button><button type="button" class="${leadView==='table'?'on':''}" data-act="lead-view" data-id="table">Table</button></div><div id="leadlist">${leadList()}</div>`},
+  after(){const q=$('#lq');q.oninput=()=>{leadQ=q.value;$('#leadlist').innerHTML=leadList()}}};
+
+/* ---------- site surveys ---------- */
+const SCHECK=['Roof is structurally sound','Shadow-free area confirmed','Inverter location agreed','Earthing pits location available','Cable route identified','Safe roof access','Meter board photographed','Water point available for cleaning'];
+const extraFields=()=>String(cfg().surveyFields).split('\n').map(s=>s.trim()).filter(Boolean).slice(0,15);
+const surveyFields=()=>[{k:'leadId',label:'Lead',type:'select',options:leadOpts(),blank:'Choose lead',req:1},{k:'date',label:'Survey date',type:'date',def:today()},{k:'surveyor',label:'Surveyor',type:'select',options:teamOpts()},{k:'roofType',label:'Roof type',type:'select',options:['RCC flat','Metal sheet','Tiled slope','Asbestos sheet','Ground mount']},{k:'area',label:'Usable shadow-free area (m²)',type:'number'},{k:'floors',label:'Floors',type:'number'},{k:'phase',label:'Connection',type:'select',options:['Single phase','Three phase','HT']},{k:'load',label:'Sanctioned load (kW)',type:'number'},{k:'discom',label:'DISCOM'},{k:'consumerNo',label:'Consumer number'},{k:'units',label:'Average monthly units',type:'number'},{k:'cable',label:'Cable run (m)',type:'number'},{k:'gps',label:'GPS coordinates'},...extraFields().map((l,i)=>({k:'x'+i,label:l})),...SCHECK.map((l,i)=>({k:'c'+i,label:l,type:'checkbox'})),{k:'notes',label:'Observations',type:'textarea'}];
+function surveyForm(id,leadId){
+  const s=id&&get('surveys',id),f=surveyFields();
+  const v=s?{...s}:{leadId};if(s)extraFields().forEach((l,i)=>v['x'+i]=s.custom?.[l]);
+  openForm({title:s?'Edit site survey':'New site survey',fields:f,values:v,onSave:o=>{
+    const custom={};extraFields().forEach((l,i)=>{custom[l]=o['x'+i];delete o['x'+i]});
+    put('surveys',{...(s||{}),...o,custom});
+    const l=get('leads',o.leadId);if(l&&can('leads')&&['New','Contacted'].includes(l.stage))put('leads',{...l,stage:'Site survey',units:l.units||o.units});
+  },onDelete:s&&(()=>del('surveys',id))});
+}
+ACT['survey-new']=()=>surveyForm();ACT['survey-open']=id=>surveyForm(id);
+ACT['survey-for']=id=>{const s=all('surveys').find(x=>x.leadId===id);surveyForm(s?.id,id)};
+ROUTES.surveys={html(){return head('Site surveys','Field form with checklist. Add your own questions under Company & data.',btn('survey-new','New survey',{cls:'pri'}))+
+ `<div class="card">${table([{h:'Lead',v:s=>esc(leadName(s.leadId))},{h:'Date',v:s=>fdate(s.date)},{h:'Roof',v:s=>esc(s.roofType)},{h:'Area m²',n:1,v:s=>nf(s.area)},{h:'Fits about',n:1,v:s=>nf(num(s.area)/10,1)+' kWp'},{h:'Load kW',n:1,v:s=>nf(s.load,1)},{h:'Checklist',v:s=>{const n=SCHECK.filter((_,i)=>s['c'+i]).length;return pill(n+'/'+SCHECK.length,n===SCHECK.length?'good':'warn')}}],all('surveys'),{act:'survey-open',empty:'No surveys yet.'})}</div>`}};
+
+/* ---------- loans ---------- */
+const loanFields=()=>[{k:'leadId',label:'Customer',type:'select',options:leadOpts(),blank:'Choose lead',req:1},{k:'lender',label:'Bank / lender',req:1},{k:'amount',label:'Loan amount (₹)',type:'number',req:1},{k:'rate',label:'Interest % per year',type:'number',def:7},{k:'months',label:'Tenure (months)',type:'number',def:60},{k:'status',label:'Status',type:'select',options:['Documents pending','Applied','Sanctioned','Disbursed','Rejected']},{k:'ref',label:'Application reference'}];
+function loanForm(id){const x=id&&get('loans',id);openForm({title:x?'Edit loan':'New loan application',fields:loanFields(),values:x||{},onSave:o=>{put('loans',{...(x||{}),...o})},onDelete:x&&(()=>del('loans',id))})}
+ACT['loan-new']=()=>loanForm();ACT['loan-open']=id=>loanForm(id);
+ROUTES.loans={html(){return head('Loans & EMI','Track each customer’s solar loan and show the monthly instalment.',btn('loan-new','New application',{cls:'pri'})+`<a class="btn" href="#calculators">EMI calculator</a>`)+
+ `<div class="card">${table([{h:'Customer',v:x=>esc(leadName(x.leadId))},{h:'Lender',v:x=>esc(x.lender)},{h:'Amount',n:1,v:x=>rs(x.amount)},{h:'Rate',n:1,v:x=>nf(x.rate,2)+'%'},{h:'Months',n:1,v:x=>nf(x.months)},{h:'EMI',n:1,v:x=>rs(emi(x.amount,x.rate,x.months))},{h:'Status',v:x=>pill(x.status,x.status==='Disbursed'?'good':x.status==='Rejected'?'bad':'warn')}],all('loans'),{act:'loan-open',empty:'No loan applications yet.'})}</div>`}};
+
+/* ---------- proposals ---------- */
+function propCalc(p){
+  const kw=num(p.kw),taxable=Math.max(0,kw*1000*num(p.pricePerW)+num(p.extra)-num(p.discount)),gst=taxable*num(p.gstPct)/100,total=taxable+gst;
+  const central=subsidyFor(p.segment,p.state,kw),stateSub=num(p.stateSubsidy),net=Math.max(0,total-central-stateSub);
+  const cf=cashflow({kw,yld:num(p.yld),tariff:num(p.tariff),esc:num(p.escalation),net,om:num(p.om)});
+  const annual=kw*num(p.yld);
+  return {kw,taxable,gst,total,central,stateSub,net,cf,annual,co2:cf.gen*0.71/1000};
+}
+function bomFor(kw,count){
+  kw=num(kw);const n=count||Math.ceil(kw*1000/550),strings=Math.max(1,Math.ceil(n/14));
+  return [['Module','Solar PV module',n,'nos'],['Inverter','Grid-tie inverter '+nf(Math.max(1,Math.ceil(kw*0.9)))+' kW class',kw>110?Math.ceil(kw/110):1,'nos'],['Structure','Mounting structure',+kw.toFixed(1),'kWp'],['DC cable','DC cable 4 mm²',Math.ceil(kw*12)+20,'m'],['AC cable','AC cable',Math.ceil(kw*3)+15,'m'],['DCDB','DC distribution box',Math.ceil(strings/4),'nos'],['ACDB','AC distribution box',1,'nos'],['Connector','MC4 connector pairs',strings*2,'pairs'],['Earthing','Earthing kit',3,'sets'],['LA','Lightning arrester',1,'nos'],['Conduit','Conduit and accessories',1,'lot']].map(([cat,name,qty,unit])=>({cat,name,qty,unit}));
+}
+const propFields=()=>[{k:'leadId',label:'Lead',type:'select',options:leadOpts(),blank:'Choose lead',req:1},{k:'designId',label:'Roof design',type:'select',options:all('designs').map(d=>[d.id,d.name+' · '+nf(d.kwp,2)+' kWp']),blank:'No design'},{k:'date',label:'Date',type:'date',def:today()},{k:'kw',label:'System size (kWp)',type:'number',req:1},{k:'module',label:'Module',def:'550 Wp mono PERC / TOPCon'},{k:'inverter',label:'Inverter',def:'On-grid string inverter'},{k:'pricePerW',label:'Price per Wp before GST (₹)',type:'number',def:cfg().pricePerW},{k:'extra',label:'Extra work (₹)',type:'number',def:0},{k:'discount',label:'Discount (₹)',type:'number',def:0},{k:'gstPct',label:'GST % (check current rate)',type:'number',def:cfg().gstPct},{k:'stateSubsidy',label:'State subsidy (₹)',type:'number',def:0},{k:'yld',label:'Yield (kWh/kWp/year)',type:'number'},{k:'tariff',label:'Tariff (₹/unit)',type:'number'},{k:'escalation',label:'Tariff rise % per year',type:'number',def:cfg().escalation},{k:'om',label:'O&M cost (₹/kWp/year)',type:'number',def:cfg().om},{k:'status',label:'Status',type:'select',options:['Draft','Sent','Accepted','Rejected']},{k:'terms',label:'Terms',type:'textarea',def:cfg().terms,rows:4}];
+function propForm(id,leadId){
+  if(!id&&!all('leads').length){toast('Add a lead first.');return}
+  const p=id&&get('proposals',id),l=get('leads',leadId),d=l&&all('designs').filter(x=>x.leadId===l.id).pop();
+  const v=p||(l?{leadId,designId:d?.id,kw:d?.kwp||l.kw,tariff:l.tariff||cfg().tariff,yld:STATES[l.state]||1350}:{tariff:cfg().tariff,yld:STATES[cfg().state]});
+  openForm({title:p?'Edit proposal':'New proposal',fields:propFields(),values:v,onSave:o=>{
+    const L=get('leads',o.leadId);
+    const doc={...(p||{no:'Q-'+new Date().getFullYear()+'-'+uid().slice(-4).toUpperCase()}),...o,segment:L?.segment||'Residential',state:L?.state||cfg().state,yld:o.yld||STATES[L?.state]||1350,tariff:o.tariff||L?.tariff||cfg().tariff};
+    const nid=put('proposals',doc);if(!nid)return;
+    if(L&&can('leads')){const c=propCalc(doc);put('leads',{...L,value:Math.round(c.total),kw:doc.kw,stage:doc.status==='Accepted'?'Won':doc.status==='Sent'&&['New','Contacted','Site survey'].includes(L.stage)?'Proposal sent':L.stage})}
+    setTimeout(()=>ACT['prop-open'](nid),50);
+  },onDelete:p&&(()=>del('proposals',id))});
+}
+ACT['prop-new']=()=>propForm();ACT['prop-edit']=id=>propForm(id);ACT['prop-for']=id=>propForm(null,id);
+ACT['prop-open']=id=>{
+  const p=get('proposals',id);if(!p)return;const c=propCalc(p),made=all('projects').some(x=>x.proposalId===id);
+  openDialog(`<h2>${esc(p.no)} · ${esc(leadName(p.leadId))}</h2><div class="row">${pill(p.status,p.status==='Accepted'?'good':'warn')}<span>${nf(c.kw,2)} kWp · ${fdate(p.date)}</span></div>
+  ${results([['Price before GST',rs(c.taxable)],['GST '+nf(p.gstPct,1)+'%',rs(c.gst)],['Total payable to company',rs(c.total)],['Central subsidy (estimate)',rs(c.central)],['State subsidy',rs(c.stateSub)],['Net cost to customer',rs(c.net)],['First-year generation',nf(c.annual)+' kWh'],['First-year saving',rs(c.cf.rows[0].s)],['Payback',c.cf.payback?nf(c.cf.payback,1)+' years':'Over 25 years'],['25-year net gain',rs(c.cf.total)]])}
+  <div><h3>Cumulative cash position, 25 years</h3>${barChart(c.cf.rows.map(r=>r.cum),c.cf.rows.map(r=>'Y'+r.y),rs,'Cumulative cash position by year')}</div>
+  <p class="note">Savings assume all generated units offset your tariff. Actual results depend on net-metering rules, consumption, shade and soiling.</p>
+  <div class="row">${btn('prop-pdf','Download PDF',{id,cls:'pri'})}${btn('prop-wa','Copy WhatsApp summary',{id})}${btn('prop-edit','Edit',{id})}${made?pill('Project created','good'):btn('prop-accept','Accept and start project',{id})}${btn('close','Close')}</div>`);
+};
+ACT['prop-wa']=id=>{const p=get('proposals',id),c=propCalc(p);copyText(`${cfg().company} proposal ${p.no}\n${leadName(p.leadId)}\nSystem: ${nf(c.kw,2)} kWp\nPrice incl. GST: ${rs(c.total)}\nEstimated subsidy: ${rs(c.central+c.stateSub)}\nNet cost: ${rs(c.net)}\nEstimated first-year saving: ${rs(c.cf.rows[0].s)}\nPayback: ${c.cf.payback?nf(c.cf.payback,1)+' years':'over 25 years'}`)};
+ACT['prop-accept']=id=>{
+  if(!can('projects')||!can('projectfin')){toast('Ask an owner or admin to start the project.');return}
+  const p=get('proposals',id),c=propCalc(p),l=get('leads',p.leadId),d=get('designs',p.designId);
+  if(!put('proposals',{...p,status:'Accepted'}))return;
+  const pid=put('projects',{name:(l?.name||'Customer')+' · '+nf(c.kw,1)+' kWp',leadId:p.leadId,proposalId:id,kw:c.kw,modules:d?.count||0,value:Math.round(c.taxable),gstPct:num(p.gstPct),state:p.state,start:today(),target:plus(45),manager:team()[0],steps:{},docs:{}});
+  if(l)put('leads',{...l,stage:'Won'});
+  put('tasks',{title:'Collect advance and documents: '+(l?.name||''),due:plus(2),assignee:team()[0],priority:'High',projectId:pid,done:false});
+  $('#dlg').close();toast('Project created');location.hash='#projects';
+};
+ACT['prop-pdf']=id=>{
+  if(!window.jspdf){toast('The PDF library did not load. Reload and try again.');return}
+  const p=get('proposals',id),c=propCalc(p),l=get('leads',p.leadId)||{},co=cfg(),d=get('designs',p.designId);
+  const doc=new jspdf.jsPDF({unit:'mm',format:'a4'});let y=0;
+  const clean=s=>String(s??'').replace(/₹/g,'Rs. ').replace(/²/g,'2').replace(/[^\x20-\x7E\n]/g,'?');
+  const money=v=>clean(rs(v));
+  const need=h=>{if(y+h>282){doc.addPage();y=18}};
+  const text=(s,x,o={})=>{doc.setFont('helvetica',o.b?'bold':'normal');doc.setFontSize(o.s||10);doc.setTextColor(...(o.c||[20,27,48]));doc.text(clean(s),x,y,o.a?{align:o.a}:undefined)};
+  const h=s=>{need(18);y+=5;text(s,15,{b:1,s:13,c:[36,64,142]});y+=2;doc.setDrawColor(227,155,13);doc.setLineWidth(.6);doc.line(15,y,195,y);y+=6};
+  const line=(a,b,bold)=>{need(6);text(a,15,{b:bold});text(b,195,{a:'right',b:bold});y+=6};
+  doc.setFillColor(17,26,56);doc.rect(0,0,210,38,'F');const lx=logo()?45:15;if(logo())pdfLogo(doc,12,5,28);y=16;text(co.company,lx,{b:1,s:20,c:[255,255,255]});doc.setFontSize(8);doc.splitTextToSize(clean([co.address,co.phone,co.email,co.gstin&&('GSTIN '+co.gstin)].filter(Boolean).join('  |  ')),195-lx).slice(0,2).forEach((s,k)=>{y=22+k*4;text(s,lx,{s:8,c:[200,210,240]})});y=32;text('Rooftop solar proposal '+p.no+'   '+fdate(p.date),lx,{b:1,c:[244,183,63]});y=46;
+  text('Prepared for '+(l.name||''),15,{b:1,s:12});y+=6;text([l.city,l.state,l.phone].filter(Boolean).join(', '),15);y+=4;
+  h('Proposed system');line('Capacity',nf(c.kw,2)+' kWp');line('Module',p.module);line('Inverter',p.inverter);line('Estimated first-year generation',nf(c.annual)+' kWh');
+  if(d&&d.snap){need(88);try{doc.addImage(d.snap,'JPEG',45,y,120,80);y+=84}catch(e){}text('Indicative layout: '+d.count+' modules. North is up.',105,{a:'center',s:8});y+=4}
+  h('Price');line('System price before GST',money(c.taxable));line('GST at '+nf(p.gstPct,1)+'%',money(c.gst));line('Total payable',money(c.total),1);line('Estimated central subsidy',money(c.central));line('State subsidy',money(c.stateSub));line('Net cost after subsidy',money(c.net),1);
+  h('Savings');line('First-year saving',money(c.cf.rows[0].s));line('Payback period',c.cf.payback?nf(c.cf.payback,1)+' years':'Over 25 years');line('25-year net gain',money(c.cf.total),1);line('CO2 avoided over 25 years (approx.)',nf(c.co2)+' tonnes');
+  need(50);const v=c.cf.rows.map(r=>r.cum),mx=Math.max(0,...v),mn=Math.min(0,...v),Y=q=>y+(mx-q)/((mx-mn)||1)*36;
+  v.forEach((q,i)=>{doc.setFillColor(...(q<0?[179,50,43]:[44,79,176]));doc.rect(15+i*7.2,Math.min(Y(q),Y(0)),5.5,Math.max(.2,Math.abs(Y(q)-Y(0))),'F')});y+=41;text('Cumulative cash position, year 1 to year 25',105,{a:'center',s:8});y+=3;
+  h('Bill of material');bomFor(c.kw,d?.count).forEach(b=>line(b.name,nf(b.qty,1)+' '+b.unit));
+  h('Terms');doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(20,27,48);doc.splitTextToSize(clean(p.terms),180).forEach(s=>{need(5);doc.text(s,15,y);y+=5});
+  need(8);y+=3;text('Generation, savings and subsidy are estimates and are not guaranteed.',15,{s:8,c:[90,98,124]});
+  saveFile(p.no+'.pdf',doc.output('blob'));
+};
+ROUTES.proposals={html(){return head('Proposals','Priced quotes with subsidy, payback and a branded PDF.',btn('prop-new','New proposal',{cls:'pri'}))+
+ `<div class="card">${table([{h:'Number',v:p=>esc(p.no)},{h:'Customer',v:p=>esc(leadName(p.leadId))},{h:'Date',v:p=>fdate(p.date)},{h:'kWp',n:1,v:p=>nf(p.kw,2)},{h:'Total',n:1,v:p=>rs(propCalc(p).total)},{h:'Net after subsidy',n:1,v:p=>rs(propCalc(p).net)},{h:'Status',v:p=>pill(p.status,p.status==='Accepted'?'good':p.status==='Rejected'?'bad':'warn')}],all('proposals').sort((a,b)=>String(b.date).localeCompare(a.date)),{act:'prop-open',empty:'No proposals yet. Create one from a lead.'})}</div>`}};
+
+/* ---------- design studio ---------- */
+const RAD=Math.PI/180;
+function sunPos(lat,doy,hour){
+  const dec=23.45*Math.sin(RAD*360*(284+doy)/365)*RAD,H=15*(hour-12)*RAD,f=lat*RAD;
+  const alt=Math.asin(Math.sin(f)*Math.sin(dec)+Math.cos(f)*Math.cos(dec)*Math.cos(H));
+  const az=Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(f)-Math.tan(dec)*Math.cos(f));
+  return {alt,az};
+}
+const rot=(p,a)=>({x:p.x*Math.cos(a)-p.y*Math.sin(a),y:p.x*Math.sin(a)+p.y*Math.cos(a)});
+function inPoly(p,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)c=!c}return c}
+function segDist(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/((dx*dx+dy*dy)||1)));return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy)}
+function overlap(A,B){for(const P of [A,B])for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],n={x:b.y-a.y,y:a.x-b.x};const pr=Q=>Q.map(q=>q.x*n.x+q.y*n.y),u=pr(A),v=pr(B);if(Math.max(...u)<=Math.min(...v)+1e-9||Math.max(...v)<=Math.min(...u)+1e-9)return false}return true}
+function hull(pts){const p=[...pts].sort((a,b)=>a.x-b.x||a.y-b.y);if(p.length<3)return p;const cr=(o,a,b)=>(a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x);const half=q=>{const h=[];for(const x of q){while(h.length>1&&cr(h[h.length-2],h[h.length-1],x)<=0)h.pop();h.push(x)}h.pop();return h};return [...half(p),...half(p.slice().reverse())]}
+const rectPts=(x,y,w,h)=>[{x,y},{x:x+w,y},{x:x+w,y:y+h},{x,y:y+h}];
+function shadowOf(o,sun){
+  if(sun.alt<=3*RAD)return null;const L=Math.min(60,o.ht/Math.tan(sun.alt)),dx=Math.sin(sun.az)*L,dy=-Math.cos(sun.az)*L;
+  const b=rectPts(o.x,o.y,o.w,o.h);return hull([...b,...b.map(p=>({x:p.x+dx,y:p.y+dy}))]);
+}
+function rowGeom(d){
+  const slope=d.orient==='portrait'?num(d.mL):num(d.mW),width=d.orient==='portrait'?num(d.mW):num(d.mL);
+  const t=num(d.tilt)*RAD;
+  if(d.mount==='flush'){return {width,fp:slope*Math.cos(t),rise:0,pitch:slope*Math.cos(t)+0.02}}
+  const s=sunPos(num(d.lat),355,9),fp=slope*Math.cos(t),rise=slope*Math.sin(t);
+  const s2=sunPos(num(d.lat),355,15),a=num(d.az)*RAD;
+  const gap=s.alt>0?rise*Math.max(0,Math.cos(s.az-a),Math.cos(s2.az-a))/Math.tan(s.alt):rise*3;
+  return {width,fp,rise,pitch:fp+Math.max(0.1,gap)};
+}
+function layout(d){
+  const g=rowGeom(d),P=d.roof;
+  if(!P||P.length<3||g.width<=0.2||g.fp<=0.2)return {panels:[],...g};
+  const th=-num(d.az)*RAD,R=P.map(p=>rot(p,th)),set=Math.max(0,num(d.setback));
+  const obs=(d.obs||[]).map(o=>rectPts(o.x-0.3,o.y-0.3,o.w+0.6,o.h+0.6).map(p=>rot(p,th)));
+  const shades=[];if(d.noShade)for(let h=9;h<=15;h++){const s=sunPos(num(d.lat),355,h);(d.obs||[]).forEach(o=>{const q=shadowOf(o,s);if(q)shades.push(q.map(p=>rot(p,th)))})}
+  const xs=R.map(p=>p.x),ys=R.map(p=>p.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  if((x1-x0)*(y1-y0)>40000)return {panels:[],tooBig:true,...g};
+  const fits=c=>{
+    const pts=[...c,...c.map((p,i)=>({x:(p.x+c[(i+1)%4].x)/2,y:(p.y+c[(i+1)%4].y)/2}))];
+    for(const p of pts){if(!inPoly(p,R))return false;for(let i=0;i<R.length;i++)if(segDist(p,R[i],R[(i+1)%R.length])<set-1e-6)return false}
+    if(R.some(v=>v.x>c[0].x-set&&v.x<c[1].x+set&&v.y>c[0].y-set&&v.y<c[2].y+set))return false;
+    if(obs.some(o=>overlap(c,o))||shades.some(s=>overlap(c,s)))return false;return true;
+  };
+  let best=[];
+  for(let oy=0;oy<4;oy++){
+    const found=[];
+    for(let y=y0+set+oy*g.pitch/4;y+g.fp<=y1-set+1e-6;y+=g.pitch){
+      let row=[];
+      for(let ox=0;ox<4;ox++){const r=[];for(let x=x0+set+ox*g.width/4;x+g.width<=x1-set+1e-6;){const c=rectPts(x,y,g.width,g.fp);if(fits(c)){r.push(c);x+=g.width+0.02}else x+=g.width/4}if(r.length>row.length)row=r}
+      found.push(...row);
+    }
+    if(found.length>best.length)best=found;
+  }
+  return {panels:best.map(c=>({f:c,w:c.map(p=>rot(p,-th))})),...g};
+}
+const newDesign=(leadId)=>{const l=get('leads',leadId),st=l?.state||cfg().state,lat=LAT[st]||20;return {name:l?l.name+' roof':'New roof design',leadId:leadId||'',lat,mount:'tilted',orient:'portrait',tilt:Math.round(lat),az:0,setback:0.5,wp:550,mL:2.28,mW:1.13,roofH:6,noShade:false,roof:rectPts(0,0,14,10),obs:[{x:10,y:1,w:2.5,h:2,ht:2}]}};
+const ED={d:null,tool:'move',month:11,hour:10,yaw:35,res:null,draft:[],sel:null,img:null,view:null};
+function edDesign(){if(!ED.d)ED.d=newDesign();return ED.d}
+function edLayout(){ED.res=layout(edDesign())}
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function setup(cv,ratio){const w=cv.clientWidth||600,h=Math.round(w*ratio),k=Math.min(2,devicePixelRatio||1);cv.width=w*k;cv.height=h*k;cv.style.height=h+'px';const x=cv.getContext('2d');x.setTransform(k,0,0,k,0,0);return {x,w,h}}
+function fitView(w,h){
+  const d=edDesign(),pts=[...d.roof,...ED.draft];if(!pts.length)return {s:w/30,ox:w*.1,oy:h*.1};
+  if(ED.tool==='draw')return ED.view||{s:w/30,ox:w*.15,oy:h*.15};
+  const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),e=Math.max(...ys);
+  const s=Math.min(w/((b-a)*1.35+2),h/((e-c)*1.35+2));return {s,ox:w/2-(a+b)/2*s,oy:h/2-(c+e)/2*s};
+}
+function path(x,P,V){x.beginPath();P.forEach((p,i)=>x[i?'lineTo':'moveTo'](p.x*V.s+V.ox,p.y*V.s+V.oy));x.closePath()}
+function draw2d(){
+  const cv=$('#plan');if(!cv)return;const {x,w,h}=setup(cv,.68),d=edDesign();
+  if(!ED.drag)ED.view=fitView(w,h);const V=ED.view;
+  x.clearRect(0,0,w,h);
+  if(ED.img){const m=ED.img;x.globalAlpha=.85;x.drawImage(m.el,V.ox+m.x*V.s,V.oy+m.y*V.s,m.el.width*m.mpp*V.s,m.el.height*m.mpp*V.s);x.globalAlpha=1}
+  const step=V.s<8?5:1;x.strokeStyle=css('--line');x.lineWidth=1;x.beginPath();
+  for(let gx=Math.floor(-V.ox/V.s/step)*step;gx*V.s+V.ox<w;gx+=step){const X=gx*V.s+V.ox;x.moveTo(X,0);x.lineTo(X,h)}
+  for(let gy=Math.floor(-V.oy/V.s/step)*step;gy*V.s+V.oy<h;gy+=step){const Y=gy*V.s+V.oy;x.moveTo(0,Y);x.lineTo(w,Y)}
+  x.stroke();
+  if(d.roof.length>2){path(x,d.roof,V);x.fillStyle=css('--roof');x.globalAlpha=ED.img?.35:.75;x.fill();x.globalAlpha=1;x.strokeStyle=css('--ink');x.lineWidth=2;x.stroke();
+    x.font='11px monospace';x.fillStyle=css('--ink');x.textAlign='center';
+    d.roof.forEach((a,i)=>{const b=d.roof[(i+1)%d.roof.length];x.fillText(Math.hypot(b.x-a.x,b.y-a.y).toFixed(1)+' m',(a.x+b.x)/2*V.s+V.ox,(a.y+b.y)/2*V.s+V.oy-4)})}
+  (ED.res?.panels||[]).forEach(p=>{path(x,p.w,V);x.fillStyle=css('--cell');x.fill();x.strokeStyle=css('--surface');x.lineWidth=1;x.stroke()});
+  const sun=sunPos(num(d.lat),Math.round(ED.month*30.4+21),ED.hour);
+  (d.obs||[]).forEach(o=>{const q=shadowOf(o,sun);if(q){path(x,q,V);x.fillStyle='rgba(8,12,28,.38)';x.fill()}});
+  (d.obs||[]).forEach((o,i)=>{path(x,rectPts(o.x,o.y,o.w,o.h),V);x.fillStyle=css('--sun');x.fill();if(ED.sel===i){x.strokeStyle=css('--bad');x.lineWidth=3;x.stroke()}x.fillStyle='#111a38';x.textAlign='center';x.font='11px monospace';x.fillText(o.ht+'m',(o.x+o.w/2)*V.s+V.ox,(o.y+o.h/2)*V.s+V.oy+4)});
+  if(ED.tool==='move')d.roof.forEach(p=>{x.beginPath();x.arc(p.x*V.s+V.ox,p.y*V.s+V.oy,5,0,7);x.fillStyle=css('--surface');x.fill();x.strokeStyle=css('--ink');x.lineWidth=2;x.stroke()});
+  if(ED.draft.length){x.beginPath();ED.draft.forEach((p,i)=>x[i?'lineTo':'moveTo'](p.x*V.s+V.ox,p.y*V.s+V.oy));x.strokeStyle=css('--bad');x.lineWidth=2;x.stroke();ED.draft.forEach(p=>x.fillRect(p.x*V.s+V.ox-3,p.y*V.s+V.oy-3,6,6))}
+  if(ED.box){const b=ED.box;path(x,rectPts(b.x,b.y,b.w,b.h),V);x.strokeStyle=css('--bad');x.stroke()}
+  x.fillStyle=css('--ink');x.textAlign='center';x.font='bold 12px sans-serif';x.fillText('N',w-18,16);x.beginPath();x.moveTo(w-18,20);x.lineTo(w-23,33);x.lineTo(w-13,33);x.fill();
+  const el=$('#sunread');if(el)el.textContent=sun.alt>3*RAD?`${MONTHS[ED.month]} 21, ${ED.hour}:00 solar time · sun ${(sun.alt/RAD).toFixed(0)}° high`:`${MONTHS[ED.month]} 21, ${ED.hour}:00 · sun too low for shadows`;
+}
+function draw3d(){
+  const cv=$('#iso');if(!cv)return;const {x,w,h}=setup(cv,.55),d=edDesign();x.clearRect(0,0,w,h);if(d.roof.length<3)return;
+  const cx=sum(d.roof,p=>p.x)/d.roof.length,cy=sum(d.roof,p=>p.y)/d.roof.length,yaw=ED.yaw*RAD,el=32*RAD,H=num(d.roofH);
+  const ext=Math.max(...d.roof.map(p=>Math.hypot(p.x-cx,p.y-cy)))||5,s=Math.min(w/(ext*2.4),h/(ext*2*Math.sin(el)+(H+3)*Math.cos(el)));
+  const tr=(p,z)=>{const r=rot({x:p.x-cx,y:p.y-cy},yaw);return {X:w/2+r.x*s,Y:h/2+(r.y*Math.sin(el)-(z-H/2)*Math.cos(el))*s,d:r.y}};
+  const poly=(pts,fill,stroke)=>{x.beginPath();pts.forEach((q,i)=>x[i?'lineTo':'moveTo'](q.X,q.Y));x.closePath();x.fillStyle=fill;x.fill();if(stroke){x.strokeStyle=stroke;x.lineWidth=1;x.stroke()}};
+  const wall=css('--muted'),line=css('--ink');
+  d.roof.map((a,i)=>{const b=d.roof[(i+1)%d.roof.length];return [tr(a,0),tr(b,0),tr(b,H),tr(a,H)]}).sort((a,b)=>(a[0].d+a[1].d)-(b[0].d+b[1].d)).forEach(q=>poly(q,wall,line));
+  poly(d.roof.map(p=>tr(p,H)),css('--roof'),line);
+  const items=[];
+  (ED.res?.panels||[]).forEach(p=>{const flush=d.mount==='flush',lo=H+.15,hi=lo+(flush?0:ED.res.rise);const q=[tr(p.w[0],hi),tr(p.w[1],hi),tr(p.w[2],lo),tr(p.w[3],lo)];items.push({d:sum(q,v=>v.d)/4,f:()=>poly(q,css('--cell'),css('--surface'))})});
+  (d.obs||[]).forEach(o=>{const b=rectPts(o.x,o.y,o.w,o.h),z=H+num(o.ht);items.push({d:sum(b,p=>tr(p,H).d)/4,f:()=>{b.map((a,i)=>{const c=b[(i+1)%4];return [tr(a,H),tr(c,H),tr(c,z),tr(a,z)]}).sort((u,v)=>(u[0].d+u[1].d)-(v[0].d+v[1].d)).forEach(q=>poly(q,css('--sun'),line));poly(b.map(p=>tr(p,z)),css('--sun-soft'),line)}})});
+  items.sort((a,b)=>a.d-b.d).forEach(i=>i.f());
+}
+function edStats(){
+  const d=edDesign(),r=ED.res,n=r.panels.length,kwp=n*num(d.wp)/1000;
+  const P=d.roof,area=Math.abs(P.reduce((s,a,i)=>{const b=P[(i+1)%P.length];return s+a.x*b.y-b.x*a.y},0))/2;
+  const st=get('leads',d.leadId)?.state||cfg().state,y=STATES[st]||1350;
+  return {n,kwp,area,annual:kwp*y,r,y,st};
+}
+function edRefresh(){edLayout();const s=edStats(),el=$('#dstats');if(el)el.innerHTML=results([['Modules',String(s.n)],['Capacity',nf(s.kwp,2)+' kWp'],['Roof area',nf(s.area,1)+' m²'],['Row spacing (front to front)',nf(s.r.pitch,2)+' m'],['Yearly generation ('+s.st+')',nf(s.annual)+' kWh']])+(s.r.tooBig?'<p class="note">Roof is larger than the auto-layout limit of 4 hectares.</p>':'');draw2d();draw3d()}
+const dFields=[['wp','Module power (Wp)'],['mL','Module length (m)'],['mW','Module width (m)'],['tilt','Tilt (°)'],['az','Facing: degrees from south (+ west)'],['setback','Edge setback (m)'],['lat','Latitude (°)'],['roofH','Building height (m)']];
+ROUTES.design={html(){
+  const d=edDesign();
+  return head('Design studio','Draw the roof, mark obstacles, and the modules are placed for you. 1 grid square is 1 m.',btn('d-save','Save design',{cls:'pri'})+btn('d-new','New')+btn('d-propose','Use in proposal'))+
+  `<div class="row"><select id="dload" aria-label="Open saved design" style="max-width:280px"><option value="">Open a saved design…</option>${all('designs').map(x=>`<option value="${esc(x.id)}">${esc(x.name)} · ${nf(x.kwp,2)} kWp</option>`).join('')}</select>${d.id?btn('d-del','Delete this design',{cls:'danger sm'}):''}</div>
+  <div class="studio"><div>
+  <div class="row">${[['move','Move points'],['draw','Draw roof'],['obs','Add obstacle']].map(([t,l])=>`<button type="button" data-act="d-tool" data-id="${t}" class="${ED.tool===t?'on':''}">${l}</button>`).join('')}${ED.tool==='draw'?btn('d-finish','Close roof shape',{cls:'pri'}):''}${ED.sel!=null?btn('d-delobs','Delete obstacle',{cls:'danger'}):''}</div>
+  <canvas id="plan" aria-label="Roof plan editor"></canvas>
+  <div class="row"><span id="sunread" class="note"></span></div>
+  <div class="form"><label class="f">Shadow month<input type="range" id="dm" min="0" max="11" value="${ED.month}"></label><label class="f">Shadow hour<input type="range" id="dh" min="7" max="17" value="${ED.hour}"></label><label class="f">Rotate 3D view<input type="range" id="dy" min="-180" max="180" value="${ED.yaw}"></label></div>
+  <canvas id="iso" aria-label="3D preview of the roof"></canvas></div>
+  <div><div class="card"><div id="dstats"></div></div>
+  <div class="card"><div class="form"><label class="f wide">Design name<input id="d_name" value="${esc(d.name)}"></label><label class="f wide">Lead<select id="d_leadId"><option value="">Not linked</option>${leadOpts().map(([a,b])=>`<option value="${esc(a)}" ${a===d.leadId?'selected':''}>${esc(b)}</option>`).join('')}</select></label>
+  <label class="f">Mounting<select id="d_mount"><option value="tilted" ${d.mount==='tilted'?'selected':''}>Tilted on flat roof</option><option value="flush" ${d.mount==='flush'?'selected':''}>Flush on sloped roof</option></select></label><label class="f">Orientation<select id="d_orient"><option value="portrait" ${d.orient==='portrait'?'selected':''}>Portrait</option><option value="landscape" ${d.orient==='landscape'?'selected':''}>Landscape</option></select></label>
+  ${dFields.map(([k,l])=>`<label class="f">${l}<input type="number" step="any" id="d_${k}" value="${esc(d[k])}"></label>`).join('')}
+  <label class="ck wide"><input type="checkbox" id="d_noShade" ${d.noShade?'checked':''}> Skip spots shaded 9am–3pm on 21 December</label>
+  <label class="f">New obstacle height (m)<input type="number" step="any" id="d_obsH" value="${esc(ED.obsH??1.5)}"></label></div></div>
+  <div class="card"><h3>Trace over a roof image</h3><label class="f">Upload a top-view photo or map screenshot (north up)<input type="file" id="dimg" accept="image/*"></label><label class="f">Real width of the image (m)<input type="number" step="any" id="dimgw" value="${ED.img?(ED.img.el.width*ED.img.mpp).toFixed(1):30}"></label>${ED.img?btn('d-noimg','Remove image',{cls:'sm'}):''}<p class="note">The image is only used on this screen and is not saved.</p></div></div></div>
+  <p class="note">Layout and shadows are for sales and early planning. Confirm dimensions, structural loading and shade on site.</p>`;
+},after(){
+  const d=edDesign();
+  const num_=new Set(dFields.map(f=>f[0]));
+  ['name','leadId','mount','orient',...num_,'noShade'].forEach(k=>{const el=$('#d_'+k);const ev=el.type==='text'||el.type==='number'?'input':'change';el.addEventListener(ev,()=>{d[k]=el.type==='checkbox'?el.checked:num_.has(k)?num(el.value):el.value;if(k==='leadId'){const l=get('leads',d.leadId);if(l&&LAT[l.state]){d.lat=LAT[l.state];$('#d_lat').value=d.lat}}if(k!=='name')edRefresh()})});
+  $('#d_obsH').oninput=e=>{ED.obsH=num(e.target.value);if(ED.sel!=null){d.obs[ED.sel].ht=ED.obsH;edRefresh()}};
+  $('#dm').oninput=e=>{ED.month=+e.target.value;draw2d()};$('#dh').oninput=e=>{ED.hour=+e.target.value;draw2d()};$('#dy').oninput=e=>{ED.yaw=+e.target.value;draw3d()};
+  $('#dload').onchange=e=>{const x=get('designs',e.target.value);if(x){ED.d=JSON.parse(JSON.stringify(x));ED.sel=null;ED.draft=[];ED.tool='move';e.target.blur();render()}};
+  $('#dimg').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const wm=num($('#dimgw').value)||30;ED.img={el:im,mpp:wm/im.width,x:0,y:0};ED.d.roof=[];ED.d.obs=[];ED.draft=[];ED.tool='draw';ED.view=null;const cv=$('#plan'),cw=cv.clientWidth;ED.view={s:cw/(wm*1.05),ox:cw*.02,oy:cw*.02};e.target.blur();render()};im.onerror=()=>toast('That image could not be read.');im.src=URL.createObjectURL(f)};
+  $('#dimgw').onchange=e=>{if(ED.img){ED.img.mpp=(num(e.target.value)||30)/ED.img.el.width;ED.view={s:$('#plan').clientWidth/(num(e.target.value)*1.05),ox:8,oy:8};draw2d()}};
+  const cv=$('#plan');
+  const at=e=>{const b=cv.getBoundingClientRect(),V=ED.view;return {x:Math.round((e.clientX-b.left-V.ox)/V.s*4)/4,y:Math.round((e.clientY-b.top-V.oy)/V.s*4)/4}};
+  cv.onpointerdown=e=>{const p=at(e),V=ED.view;cv.setPointerCapture(e.pointerId);
+    if(ED.tool==='draw'){const f=ED.draft[0];if(ED.draft.length>2&&Math.hypot(p.x-f.x,p.y-f.y)*V.s<14){ACT['d-finish']();return}ED.draft.push(p);draw2d();return}
+    if(ED.tool==='obs'){ED.drag={type:'box',a:p};return}
+    const i=d.roof.findIndex(q=>Math.hypot(q.x-p.x,q.y-p.y)*V.s<14);if(i>=0){ED.drag={type:'pt',i};return}
+    let k=-1;d.obs.forEach((o,j)=>{if(p.x>=o.x&&p.x<=o.x+o.w&&p.y>=o.y&&p.y<=o.y+o.h)k=j});
+    const had=ED.sel;ED.sel=k>=0?k:null;if(k>=0){ED.drag={type:'obs',i:k,dx:p.x-d.obs[k].x,dy:p.y-d.obs[k].y}}
+    if(had!==ED.sel&&k<0)render();else draw2d();};
+  cv.onpointermove=e=>{const g=ED.drag;if(!g)return;const p=at(e);
+    if(g.type==='pt')d.roof[g.i]=p;else if(g.type==='obs'){d.obs[g.i].x=p.x-g.dx;d.obs[g.i].y=p.y-g.dy}else ED.box={x:Math.min(p.x,g.a.x),y:Math.min(p.y,g.a.y),w:Math.abs(p.x-g.a.x),h:Math.abs(p.y-g.a.y)};draw2d()};
+  cv.onpointerup=cv.onpointercancel=()=>{const g=ED.drag;if(!g)return;ED.drag=null;
+    if(g.type==='box'){const b=ED.box;ED.box=null;if(b&&b.w>=.25&&b.h>=.25){d.obs.push({...b,ht:num(ED.obsH??1.5)});ED.sel=d.obs.length-1}edLayout();render();return}
+    edLayout();if(g.type==='obs')render();else edRefresh()};
+  edRefresh();
+}};
+ACT['d-tool']=t=>{ED.tool=t;ED.draft=[];ED.sel=null;if(t==='draw'){const cv=$('#plan');ED.view=ED.img?ED.view:{s:cv.clientWidth/30,ox:cv.clientWidth*.15,oy:cv.clientWidth*.1};ED.d.roof=[];ED.d.obs=[]}render()};
+ACT['d-finish']=()=>{if(ED.draft.length<3){toast('Tap at least three corners.');return}ED.d.roof=ED.draft;ED.draft=[];ED.tool='move';render()};
+ACT['d-delobs']=()=>{ED.d.obs.splice(ED.sel,1);ED.sel=null;render()};
+ACT['d-noimg']=()=>{ED.img=null;render()};
+ACT['d-new']=()=>{ED.d=newDesign();ED.sel=null;ED.draft=[];ED.img=null;ED.tool='move';render()};
+ACT['d-del']=(_,b)=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}del('designs',ED.d.id);ACT['d-new']()};
+function saveDesign(){
+  const d=edDesign();if(d.roof.length<3){toast('Draw the roof first.');return null}
+  edLayout();const s=edStats();
+  const out=document.createElement('canvas');out.width=720;out.height=480;const o=out.getContext('2d');
+  o.fillStyle='#fff';o.fillRect(0,0,720,480);const xs=d.roof.map(p=>p.x),ys=d.roof.map(p=>p.y),a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),e=Math.max(...ys),k=Math.min(660/((b-a)||1),420/((e-c)||1)),V={s:k,ox:360-(a+b)/2*k,oy:240-(c+e)/2*k};
+  path(o,d.roof,V);o.fillStyle='#d3d9e6';o.fill();o.strokeStyle='#141b30';o.lineWidth=2;o.stroke();
+  ED.res.panels.forEach(p=>{path(o,p.w,V);o.fillStyle='#2c4fb0';o.fill();o.strokeStyle='#fff';o.lineWidth=1;o.stroke()});
+  d.obs.forEach(q=>{path(o,rectPts(q.x,q.y,q.w,q.h),V);o.fillStyle='#e39b0d';o.fill()});
+  const id=put('designs',{...d,count:s.n,kwp:+s.kwp.toFixed(2),snap:out.toDataURL('image/jpeg',.8)});
+  if(id){d.id=id;toast('Design saved')}return id;
+}
+ACT['d-save']=()=>{if(saveDesign())render()};
+ACT['d-propose']=()=>{const d=edDesign();if(!d.leadId){toast('Link this design to a lead first.');return}if(saveDesign()){propForm(null,d.leadId)}};
+ACT['design-for']=id=>{const x=all('designs').filter(d=>d.leadId===id).pop();ED.d=x?JSON.parse(JSON.stringify(x)):newDesign(id);ED.sel=null;ED.draft=[];ED.tool='move';ED.img=null;$('#dlg').close();if(route()==='design')render();else location.hash='#design'};
+
+/* ---------- projects ---------- */
+const progress=p=>Math.round(PSTAGE.filter(([k])=>p.steps?.[k]).length/PSTAGE.length*100);
+const nextStep=p=>PSTAGE.find(([k])=>!p.steps?.[k])?.[1]||'Complete';
+const MILE=[['Advance',40],['Material delivery',50],['Commissioning',10]];
+const projFields=()=>[{k:'name',label:'Project name',req:1},{k:'leadId',label:'Customer',type:'select',options:leadOpts(),blank:'Not linked'},{k:'kw',label:'Capacity (kWp)',type:'number',req:1},{k:'value',label:'Contract value before GST (₹)',type:'number'},{k:'gstPct',label:'GST %',type:'number',def:cfg().gstPct},{k:'state',label:'State',type:'select',options:Object.keys(STATES).sort(),def:cfg().state},{k:'start',label:'Start date',type:'date',def:today()},{k:'target',label:'Target commissioning',type:'date',def:plus(45)},{k:'manager',label:'Project manager',type:'select',options:teamOpts()},{k:'technician',label:'Site technician',type:'select',options:teamOpts(),blank:'Not assigned'},{k:'siteContact',label:'Site contact and phone'},{k:'siteAddress',label:'Site address'},{k:'appNo',label:'Subsidy / portal application no.'},{k:'discom',label:'DISCOM and consumer no.'},{k:'modules',label:'Module count',type:'number'}];
+function projForm(id){const p=id&&get('projects',id);openForm({title:p?'Edit project':'New project',fields:projFields().filter(f=>sees('projectfin')||!['value','gstPct'].includes(f.k)),values:p||{},onSave:o=>{put('projects',{...(p||{steps:{},docs:{}}),...o})},onDelete:p&&(()=>del('projects',id))})}
+ACT['proj-new']=()=>projForm();ACT['proj-edit']=id=>projForm(id);
+let projSel=null;
+ACT['proj-open']=id=>{projSel=id;if(route()==='projects')render();else location.hash='#projects';scrollTo(0,0)};
+ACT['proj-back']=()=>{projSel=null;render()};
+ACT['step']=(k,el)=>{const p=get('projects',projSel),steps={...(p.steps||{})};steps[k]=el.checked?today():false;put('projects',{...p,steps});render()};
+ACT['doc']=(k,el)=>{const p=get('projects',projSel);put('projects',{...p,docs:{...(p.docs||{}),[k]:el.checked}});render()};
+const projBom=p=>bomFor(p.kw,p.modules).map(b=>{const it=all('items').find(i=>i.category===b.cat);const issued=it?-sum(all('moves').filter(m=>m.projectId===p.id&&m.itemId===it.id),m=>m.qty):0;return {...b,it,issued,pending:Math.max(0,b.qty-issued),stock:it?stockOf(it.id):0}});
+ACT['bom-issue']=()=>{const p=get('projects',projSel);let n=0;projBom(p).forEach(b=>{const q=Math.min(b.pending,b.stock);if(b.it&&q>0){n++;put('moves',{itemId:b.it.id,qty:-q,type:'Issue',projectId:p.id,date:today(),rate:num(b.it.rate)})}});toast(n?n+' items issued from stock':'Nothing available to issue');render()};
+ACT['bom-po']=()=>{const p=get('projects',projSel);const short=projBom(p).filter(b=>b.it&&b.pending>b.stock);if(!short.length){toast('No shortfall for items in your stock list.');return}
+  if(all('pos').some(o=>o.projectId===p.id&&['Draft','Ordered'].includes(o.status))){toast('An open purchase order already exists for this project.');location.hash='#procurement';return}
+  const by={};short.forEach(b=>(by[b.it.vendorId||'']??=[]).push({itemId:b.it.id,qty:+(b.pending-b.stock).toFixed(2),rate:num(b.it.rate)}));
+  Object.entries(by).forEach(([vendorId,lines])=>put('pos',{no:'PO-'+uid().slice(-5).toUpperCase(),vendorId,date:today(),status:'Draft',lines,projectId:p.id}));toast(Object.keys(by).length+' draft purchase order(s) created');location.hash='#procurement'};
+ACT['proj-inv']=()=>invForm(null,projSel);
+function projDetail(p){
+  const c=projCost(p),bom=projBom(p);
+  const money=sees('projectfin')&&sees('invoices')&&sees('expenses');
+  return head(p.name,[sees('leads')?leadName(p.leadId):'',nf(p.kw,2)+' kWp','target '+fdate(p.target),p.siteContact,p.siteAddress].filter(Boolean).join(' · '),btn('proj-back','All projects')+btn('proj-edit','Edit',{id:p.id})+btn('proj-inv','Raise invoice',{cls:'pri'}))+
+  (seesMoney()?moneyCard(p):`<div class="row">${btn('wa','WhatsApp progress update',{id:p.id,cls:'wa'})}</div>`)+
+  (money?kpis([['Contract before GST',rs(p.value)],['Cost to date',rs(c.total)],['Margin to date',rs(num(p.value)-c.total)],['Progress',progress(p)+'%']]):kpis([['Progress',progress(p)+'%'],['Next step',nextStep(p)],['Target',fdate(p.target)]]))+
+  `<div class="grid"><div class="card"><h2>Stages</h2><div class="prog"><i style="width:${progress(p)}%"></i></div><div class="steps">${PSTAGE.map(([k,l])=>`<label class="ck"><input type="checkbox" data-act="step" data-id="${k}" ${p.steps?.[k]?'checked':''}> <span>${l}${p.steps?.[k]?` <span class="note">${fdate(p.steps[k])}</span>`:''}</span></label>`).join('')}</div></div>
+  <div class="card"><h2>Documents collected</h2><div class="steps">${DOCS.map((l,i)=>`<label class="ck"><input type="checkbox" data-act="doc" data-id="d${i}" ${p.docs?.['d'+i]?'checked':''}> ${l}</label>`).join('')}</div><p class="note">This is a checklist only. Keep identity and bank documents in your secure storage.</p>
+  ${sees('projectfin')?'<h3>Payment schedule</h3>'+table([{h:'Milestone',v:m=>esc(m[0])},{h:'%',n:1,v:m=>m[1]},{h:'Amount incl. GST',n:1,v:m=>rs(num(p.value)*(1+num(p.gstPct)/100)*m[1]/100)}],MILE):''}</div></div>
+  <div class="card" ${sees('items')?'':'hidden'}><div class="head"><h2>Bill of material</h2><div class="row">${btn('bom-issue','Issue available stock')}${btn('bom-po','Order shortfall')}</div></div>${table([{h:'Item',v:b=>esc(b.it?.name||b.name)},{h:'Needed',n:1,v:b=>nf(b.qty,1)+' '+b.unit},{h:'Issued',n:1,v:b=>nf(b.issued,1)},{h:'In stock',n:1,v:b=>b.it?nf(b.stock,1):'—'},{h:'Status',v:b=>!b.it?pill('Not in stock list'):b.pending<=0?pill('Issued','good'):b.stock>=b.pending?pill('Available','warn'):pill('Short by '+nf(b.pending-b.stock,1),'bad')}],bom)}<p class="note">Quantities are rule-of-thumb estimates from capacity. Items match your stock list by category.</p></div>
+  <div class="card"><div class="head"><h2>Tasks</h2>${btn('task-for','Add task',{id:p.id})}</div>${taskTable(all('tasks').filter(t=>t.projectId===p.id))}</div>`;
+}
+ROUTES.projects={html(){
+  const p=projSel&&get('projects',projSel);if(p)return projDetail(p);
+  return head('Projects','From survey to net meter and handover.',btn('proj-new','New project',{cls:'pri'}))+
+  `<div class="card">${table([{h:'Project',v:p=>esc(p.name)},{h:'kWp',n:1,v:p=>nf(p.kw,2)},{h:'Next step',v:p=>esc(nextStep(p))},{h:'Progress',v:p=>`<div class="prog" style="width:120px"><i style="width:${progress(p)}%"></i></div><span class="note">${progress(p)}%</span>`},{h:'Target',v:p=>pill(fdate(p.target),progress(p)<100&&p.target<today()&&!p.steps?.commission?'bad':'')},{h:'Manager',v:p=>esc(who(p.manager))},...(seesMoney()?[{h:'Pending',n:1,v:p=>`<b>${rs(projMoney(p).pending)}</b>`}]:[])],all('projects'),{act:'proj-open',empty:'No projects yet. Accept a proposal or add one.'})}</div>`}};
+
+/* ---------- tasks ---------- */
+const taskFields=()=>[{k:'title',label:'Task',req:1},{k:'due',label:'Due date',type:'date',def:today()},{k:'assignee',label:'Assigned to',type:'select',options:teamOpts()},{k:'priority',label:'Priority',type:'select',options:['Normal','High','Low']},{k:'projectId',label:'Project',type:'select',options:projOpts(),blank:'None'},{k:'done',label:'Completed',type:'checkbox'},{k:'notes',label:'Notes',type:'textarea'}];
+function taskForm(id,pid){const t=id&&get('tasks',id);openForm({title:t?'Edit task':'New task',fields:taskFields(),values:t||{projectId:pid},onSave:o=>{put('tasks',{...(t||{}),...o})},onDelete:t&&(()=>del('tasks',id))})}
+ACT['task-new']=()=>taskForm();ACT['task-open']=id=>taskForm(id);ACT['task-for']=id=>taskForm(null,id);
+function taskTable(list){return table([{h:'Task',v:t=>esc(t.title)},{h:'Due',v:t=>pill(fdate(t.due),t.done?'good':t.due<today()?'bad':t.due===today()?'warn':'')},{h:'Who',v:t=>esc(who(t.assignee))},{h:'Priority',v:t=>esc(t.priority)},{h:'Project',v:t=>esc(t.projectId?projName(t.projectId):'')},{h:'State',v:t=>pill(t.done?'Done':'Open',t.done?'good':'')}],[...list].sort((a,b)=>(a.done-b.done)||String(a.due).localeCompare(b.due)),{act:'task-open',empty:'No tasks.'})}
+let taskWho='';
+ACT['task-who']=(_,el)=>{taskWho=el.value;render()};
+ACT['task-ics']=()=>{const e=s=>String(s||'').replace(/[\;,]/g,'\\$&').replace(/\n/g,'\\n');const list=all('tasks').filter(t=>!t.done&&t.due);
+  if(!list.length){toast('No open tasks with dates.');return}
+  const hosted=!!window.claude?.use;
+  saveFile(hosted?'tasks.txt':'tasks.ics',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//SunDesk//EN',...list.flatMap(t=>['BEGIN:VEVENT','UID:'+t.id+'@sundesk','DTSTAMP:'+today().replace(/-/g,'')+'T000000Z','DTSTART;VALUE=DATE:'+t.due.replace(/-/g,''),'SUMMARY:'+e(t.title),'DESCRIPTION:'+e(who(t.assignee)),'END:VEVENT']),'END:VCALENDAR'].join('\r\n'));
+  toast(hosted?'Rename tasks.txt to tasks.ics, then import it into your calendar.':'Import tasks.ics into your calendar.')};
+ROUTES.tasks={html(){return head('Tasks','Who does what, by when.',btn('task-new','New task',{cls:'pri'})+btn('task-ics','Export for calendar'))+
+ `<div class="row"><select data-act="task-who" aria-label="Filter by person" style="max-width:220px"><option value="">Everyone</option>${teamOpts().map(([v,n])=>`<option value="${esc(v)}" ${v===taskWho?'selected':''}>${esc(n)}</option>`).join('')}</select></div><div class="card">${taskTable(all('tasks').filter(t=>!taskWho||t.assignee===taskWho))}</div>`}};
+
+/* ---------- procurement & inventory ---------- */
+const CATS=['Module','Inverter','Structure','DC cable','AC cable','DCDB','ACDB','Connector','Earthing','LA','Conduit','Battery','Pump','Meter','Other'];
+const stockOf=id=>num(S.data.items[id]?.opening)+sum(all('moves').filter(m=>m.itemId===id),m=>m.qty);
+const vendOpts=()=>all('vendors').map(v=>[v.id,v.name]);
+const itemFields=()=>[{k:'name',label:'Item name',req:1},{k:'category',label:'Category',type:'select',options:CATS},{k:'unit',label:'Unit',def:'nos'},{k:'opening',label:'Opening stock',type:'number',def:0},{k:'reorder',label:'Reorder level',type:'number',def:0},{k:'rate',label:'Purchase rate (₹)',type:'number'},{k:'vendorId',label:'Preferred vendor',type:'select',options:vendOpts(),blank:'None'}];
+function itemForm(id){const x=id&&get('items',id);openForm({title:x?'Edit item':'New stock item',fields:itemFields(),values:x||{},extra:x?`<div><h3>Stock history (current ${nf(stockOf(id),1)})</h3>${table([{h:'Date',v:m=>fdate(m.date)},{h:'Type',v:m=>esc(m.type)},{h:'Qty',n:1,v:m=>nf(m.qty,1)},{h:'Project',v:m=>esc(m.projectId?projName(m.projectId):'')}],all('moves').filter(m=>m.itemId===id).sort((a,b)=>String(b.date).localeCompare(a.date)).slice(0,10),{empty:'No movements.'})}</div>`:'',onSave:o=>{put('items',{...(x||{}),...o})},onDelete:x&&(()=>del('items',id))})}
+ACT['item-new']=()=>itemForm();ACT['item-open']=id=>itemForm(id);
+ACT['move-new']=()=>{if(!all('items').length){toast('Add a stock item first.');return}openForm({title:'Record stock movement',fields:[{k:'itemId',label:'Item',type:'select',options:all('items').map(i=>[i.id,i.name]),req:1},{k:'type',label:'Type',type:'select',options:['Issue','Return','Receive','Damage']},{k:'qty',label:'Quantity',type:'number',req:1},{k:'projectId',label:'Project',type:'select',options:projOpts(),blank:'None'},{k:'date',label:'Date',type:'date',def:today()}],onSave:o=>{const q=Math.abs(num(o.qty)),out=['Issue','Damage'].includes(o.type);if(!q){toast('Enter a quantity above zero.');return false}if(out&&q>stockOf(o.itemId)){toast('Only '+nf(stockOf(o.itemId),1)+' in stock.');return false}put('moves',{...o,qty:out?-q:q,rate:num(get('items',o.itemId).rate)})}})};
+const vendFields=[{k:'name',label:'Vendor name',req:1},{k:'phone',label:'Phone'},{k:'city',label:'City'},{k:'gstin',label:'GSTIN'},{k:'supplies',label:'Supplies'}];
+function vendForm(id){const x=id&&get('vendors',id);openForm({title:x?'Edit vendor':'New vendor',fields:vendFields,values:x||{},onSave:o=>{put('vendors',{...(x||{}),...o})},onDelete:x&&(()=>del('vendors',id))})}
+ACT['vend-new']=()=>vendForm();ACT['vend-open']=id=>vendForm(id);
+const poTotal=p=>sum(p.lines||[],l=>num(l.qty)*num(l.rate));
+function poForm(id){
+  const p=id&&get('pos',id);if(!all('items').length){toast('Add stock items first.');return}
+  if(p&&p.status==='Received'){openDialog(`<h2>${esc(p.no)} (received)</h2>${table([{h:'Item',v:l=>esc(get('items',l.itemId)?.name||'—')},{h:'Qty',n:1,v:l=>nf(l.qty,1)},{h:'Rate',n:1,v:l=>rs(l.rate)}],p.lines||[])}<div class="row">${btn('close','Close')}</div>`);return}
+  const lines=[...(p?.lines||[])];while(lines.length<6)lines.push({});
+  const f=[{k:'vendorId',label:'Vendor',type:'select',options:vendOpts(),blank:'Choose vendor'},{k:'date',label:'Date',type:'date',def:today()},{k:'status',label:'Status',type:'select',options:['Draft','Ordered','Received','Cancelled']}];
+  lines.forEach((l,i)=>f.push({k:'i'+i,label:'Item '+(i+1),type:'select',options:all('items').map(x=>[x.id,x.name]),blank:'—',def:l.itemId},{k:'q'+i,label:'Quantity',type:'number',def:l.qty},{k:'r'+i,label:'Rate (₹, blank = stock rate)',type:'number',def:l.rate}));
+  openForm({title:p?p.no:'New purchase order',fields:f,values:p||{},onSave:o=>{
+    const L=lines.map((_,i)=>({itemId:o['i'+i],qty:num(o['q'+i]),rate:o['r'+i]===''?num(get('items',o['i'+i])?.rate):num(o['r'+i])})).filter(l=>l.itemId&&l.qty>0);
+    if(!L.length){toast('Add at least one item with a quantity.');return false}
+    const nid=put('pos',{...(p||{no:'PO-'+uid().slice(-5).toUpperCase()}),vendorId:o.vendorId,date:o.date,status:o.status,lines:L});
+    if(nid&&o.status==='Received')L.forEach((l,i)=>put('moves',{id:'po-'+nid+'-'+i,itemId:l.itemId,qty:l.qty,type:'Receive',date:today(),rate:l.rate,projectId:''}));
+  },onDelete:p&&(()=>del('pos',id))});
+}
+ACT['po-new']=()=>poForm();ACT['po-open']=id=>poForm(id);
+ROUTES.procurement={html(){return head('Procurement & stock','Vendors, purchase orders and inventory. Marking an order Received adds it to stock.',btn('po-new','New purchase order',{cls:'pri'})+btn('item-new','New item')+btn('move-new','Issue or return')+btn('vend-new','New vendor'))+
+ `<div class="card"><h2>Stock</h2>${table([{h:'Item',v:i=>esc(i.name)},{h:'Category',v:i=>esc(i.category)},{h:'In stock',n:1,v:i=>nf(stockOf(i.id),1)+' '+esc(i.unit)},{h:'Reorder at',n:1,v:i=>nf(i.reorder)},{h:'Value',n:1,v:i=>rs(stockOf(i.id)*num(i.rate))},{h:'Level',v:i=>stockOf(i.id)<=num(i.reorder)?pill('Low','bad'):pill('OK','good')}],all('items'),{act:'item-open',empty:'No stock items yet.'})}</div>
+ <div class="card"><h2>Purchase orders</h2>${table([{h:'Number',v:p=>esc(p.no)},{h:'Vendor',v:p=>esc(get('vendors',p.vendorId)?.name||'—')},{h:'Date',v:p=>fdate(p.date)},{h:'Lines',n:1,v:p=>nf((p.lines||[]).length)},{h:'Amount',n:1,v:p=>rs(poTotal(p))},{h:'Status',v:p=>pill(p.status,p.status==='Received'?'good':'warn')}],all('pos'),{act:'po-open',empty:'No purchase orders yet.'})}</div>
+ <div class="card"><h2>Vendors</h2>${table([{h:'Name',v:v=>esc(v.name)},{h:'Phone',v:v=>esc(v.phone)},{h:'City',v:v=>esc(v.city)},{h:'Supplies',v:v=>esc(v.supplies)}],all('vendors'),{act:'vend-open',empty:'No vendors yet.'})}</div>`}};
+
+/* ---------- books ---------- */
+const invTotal=i=>num(i.taxable)*(1+num(i.gstPct)/100);
+const invPaid=i=>sum(all('payments').filter(p=>p.invoiceId===i.id),p=>p.amount);
+const invDue=i=>Math.max(0,invTotal(i)-invPaid(i));
+/* what the customer still owes: the contract incl. GST (or what was invoiced, if more) less money received */
+function projMoney(p){
+  const inv=all('invoices').filter(i=>i.projectId===p.id),invoiced=sum(inv,invTotal),received=sum(inv,invPaid),due=sum(inv,invDue);
+  const total=Math.max(num(p.value)*(1+num(p.gstPct)/100),invoiced),left=v=>v<1?0:v;
+  return {inv,total,invoiced,received,due:left(due),pending:left(total-received),notBilled:left(total-invoiced)};
+}
+const seesMoney=()=>sees('projectfin')&&sees('invoices');
+const pendingAll=()=>sum(all('projects'),p=>projMoney(p).pending)+sum(all('invoices').filter(i=>!get('projects',i.projectId)),invDue);
+const projPays=p=>{const ids=new Map(all('invoices').filter(i=>i.projectId===p.id).map(i=>[i.id,i.no]));return all('payments').filter(x=>ids.has(x.invoiceId)).map(x=>({...x,no:ids.get(x.invoiceId)})).sort((a,b)=>String(b.date).localeCompare(String(a.date)))};
+function moneyCard(p){
+  const x=projMoney(p),pays=projPays(p),open=x.inv.filter(i=>invDue(i)>=1).sort((a,b)=>String(a.due).localeCompare(String(b.due)))[0],pct=x.total?Math.min(100,Math.round(x.received/x.total*100)):0;
+  return `<div class="card owe"><div class="head"><div><span class="note">Pending from customer</span><b class="big ${x.pending?'':'clear'}">${x.total?rs(x.pending):'—'}</b><span class="note">${!x.total?'Add the contract value (Edit) to see the balance.':x.pending?pct+'% of '+rs(x.total)+' received':'Fully paid'}</span></div>
+  <div class="row">${btn('wa','WhatsApp customer',{id:p.id,cls:'wa'})}${open?btn('pay-new','Record payment',{id:open.id}):''}</div></div><div class="prog"><i style="width:${pct}%"></i></div>
+  ${results([['Contract incl. '+nf(p.gstPct,1)+'% GST',rs(x.total)],['Received',rs(x.received)],['Invoiced, not yet paid',rs(x.due)],['Not yet invoiced',rs(x.notBilled)]])}
+  ${pays.length?'<h3>Payments received</h3>'+table([{h:'Date',v:q=>fdate(q.date)},{h:'Invoice',v:q=>esc(q.no)},{h:'Mode',v:q=>esc(q.mode)},{h:'Amount',n:1,v:q=>rs(q.amount)},{h:'',v:q=>btn('wa-receipt','Send receipt',{id:q.id,cls:'sm'})}],pays):'<p class="note">'+(x.inv.length?'No payments recorded yet.':'Raise an invoice first, then record payments against it.')+'</p>'}</div>`;
+}
+
+/* ---------- WhatsApp messages (opens WhatsApp with the text filled in; the user presses send) ---------- */
+const waNumber=s=>{let d=String(s||'').replace(/\D/g,'').replace(/^00/,'');if(d.length===11&&d[0]==='0')d=d.slice(1);if(d.length===10)d='91'+d;return d.length>=11&&d.length<=15?d:''};
+const WA_KINDS={balance:'Balance',receipt:'Payment received',progress:'Progress',full:'Full update'};
+function waText(p,kind,payId){
+  const c=cfg(),l=get('leads',p.leadId),x=projMoney(p),pays=projPays(p),q=pays.find(y=>y.id===payId)||pays[0];
+  const done=PSTAGE.filter(([k])=>p.steps?.[k]).map(s=>'✅ '+s[1]),missing=DOCS.slice(0,6).filter((_,i)=>!p.docs?.['d'+i]);
+  const bal=['Contract amount (incl. GST): '+rs(x.total),'Paid so far: '+rs(x.received),'*Balance pending: '+rs(x.pending)+'*',...(x.due?['Invoiced and due now: '+rs(x.due)]:[])];
+  const prog=['*Progress: '+progress(p)+'% complete*',...done,...(progress(p)<100?['Next step: '+nextStep(p),'Target commissioning: '+fdate(p.target)]:[])];
+  const body={
+    balance:['Here is the payment status of your '+nf(p.kw,2)+' kWp solar project.','',...bal,'',!x.pending?'Your payment is complete. Thank you!':x.due?'Kindly arrange the due amount at the earliest.':'The balance is payable as per the agreed payment schedule.'],
+    receipt:q?['We have received your payment of *'+rs(q.amount)+'* on '+fdate(q.date)+(q.mode?' by '+q.mode:'')+(q.ref?' (ref. '+q.ref+')':'')+'. Thank you!','','Total paid: '+rs(x.received),'*Balance pending: '+rs(x.pending)+'*']:[],
+    progress:['Here is the progress of your '+nf(p.kw,2)+' kWp solar installation.','',...prog,...(missing.length&&progress(p)<100?['','Documents we still need: '+missing.join(', ')]:[])],
+    full:['Here is the update on your '+nf(p.kw,2)+' kWp solar project.','',...prog,'',...bal]
+  }[kind];
+  return ['Dear '+(l?.name||p.name)+',','',...body,'','Regards,',c.company,...(c.phone?[c.phone]:[])].join('\n');
+}
+function waOpen(pid,kind,payId){
+  const p=get('projects',pid);if(!p)return;
+  const money=seesMoney(),kinds=Object.keys(WA_KINDS).filter(k=>k==='progress'||(money&&(k!=='receipt'||projPays(p).length)));
+  if(!kinds.includes(kind))kind=kinds.includes('balance')?'balance':'progress';
+  const own=get('leads',p.leadId)?.phone,site=String(p.siteContact||'').match(/\+?\d[\d\s-]{8,}\d/)?.[0],phone=own||site||'';
+  openDialog(`<h2>WhatsApp · ${esc(p.name)}</h2><div class="row">${kinds.map(k=>btn('wa-'+k,WA_KINDS[k],{id:pid,cls:'sm'+(k===kind?' on':'')})).join('')}</div>
+  <label class="f">Customer’s WhatsApp number<input id="wa-num" type="tel" value="${esc(phone)}" placeholder="10-digit mobile number"></label>${!own&&site?'<p class="note">This number is from the site contact. Check it belongs to the customer.</p>':''}
+  <label class="f">Message (you can edit it)<textarea id="wa-msg" rows="12">${esc(waText(p,kind,payId))}</textarea></label>
+  <div class="row"><a class="btn wa" id="wa-go" rel="noopener" ${window.AndroidBridge?'':'target="_blank"'}>Open WhatsApp</a>${btn('wa-copy','Copy')}${btn('close','Close')}</div><p class="note">WhatsApp opens with this message. Press send there.</p>`);
+  const go=$('#wa-go'),sync=()=>{go.href='https://wa.me/'+waNumber($('#wa-num').value)+'?text='+encodeURIComponent($('#wa-msg').value)};
+  $('#wa-num').oninput=$('#wa-msg').oninput=sync;sync();
+}
+ACT['wa']=id=>waOpen(id);
+Object.keys(WA_KINDS).forEach(k=>ACT['wa-'+k]=id=>waOpen(id,k));
+ACT['wa-receipt']=id=>{const q=get('payments',id),p=q&&get('projects',get('invoices',q.invoiceId)?.projectId);
+  // the same action serves a payment row (payment id) and the message-type button (project id)
+  if(p)waOpen(p.id,'receipt',id);else waOpen(id,'receipt')};
+ACT['wa-copy']=()=>{const t=$('#wa-msg').value;$('#dlg').close();copyText(t)};
+
+function projCost(p){const material=-sum(all('moves').filter(m=>m.projectId===p.id),m=>num(m.qty)*num(m.rate));const other=sum(all('expenses').filter(e=>e.projectId===p.id),e=>e.amount);return {material,other,total:material+other}}
+function invForm(id,pid){
+  const x=id&&get('invoices',id),p=get('projects',pid);
+  openForm({title:x?'Edit invoice '+x.no:'New invoice',fields:[{k:'projectId',label:'Project',type:'select',options:projOpts(),blank:'Choose project',req:1},{k:'date',label:'Invoice date',type:'date',def:today()},{k:'due',label:'Due date',type:'date',def:plus(7)},{k:'desc',label:'Description',def:'Supply and installation of rooftop solar system'},{k:'taxable',label:'Amount before GST (₹)',type:'number',req:1},{k:'gstPct',label:'GST %',type:'number',def:p?.gstPct??cfg().gstPct}],values:x||{projectId:pid,taxable:p?Math.round(num(p.value)*0.4):''},
+  onSave:o=>{const n=all('invoices').reduce((m,i)=>Math.max(m,num(String(i.no).split('-').pop())),0)+1;put('invoices',{...(x||{no:'INV-'+String(n).padStart(4,'0')}),...o})},onDelete:x&&(()=>{all('payments').filter(q=>q.invoiceId===id).forEach(q=>del('payments',q.id));del('invoices',id)})});
+}
+ACT['inv-new']=()=>invForm();ACT['inv-edit']=id=>invForm(id);
+ACT['inv-open']=id=>{const i=get('invoices',id),pays=all('payments').filter(p=>p.invoiceId===id);openDialog(`<h2>${esc(i.no)} · ${esc(projName(i.projectId))}</h2>${results([['Before GST',rs(i.taxable)],['GST '+nf(i.gstPct,1)+'%',rs(invTotal(i)-num(i.taxable))],['Total',rs(invTotal(i))],['Received',rs(invPaid(i))],['Balance',rs(invDue(i))]])}${table([{h:'Date',v:p=>fdate(p.date)},{h:'Mode',v:p=>esc(p.mode)},{h:'Reference',v:p=>esc(p.ref)},{h:'Amount',n:1,v:p=>rs(p.amount)}],pays,{act:'pay-open',empty:'No payments recorded.'})}<div class="row">${btn('pay-new','Record payment',{id,cls:'pri'})}${btn('inv-pdf','Download PDF',{id})}${btn('inv-edit','Edit',{id})}${btn('close','Close')}</div>`)};
+const payFields=i=>[{k:'date',label:'Date',type:'date',def:today()},{k:'amount',label:'Amount (₹)',type:'number',req:1,def:i?Math.round(invDue(i)):''},{k:'mode',label:'Mode',type:'select',options:['Bank transfer','UPI','Cheque','Cash','Loan disbursal','Card']},{k:'ref',label:'Reference'}];
+ACT['pay-new']=id=>openForm({title:'Record payment',fields:payFields(get('invoices',id)),onSave:o=>{if(o.amount<=0){toast('Enter an amount above zero.');return false}const pay=put('payments',{...o,invoiceId:id}),pid=get('invoices',id)?.projectId;if(!pay)return;
+  setTimeout(()=>{if(get('projects',pid)){toast('Payment recorded. Send the customer a receipt?');waOpen(pid,'receipt',pay)}else ACT['inv-open'](id)},50)}});
+ACT['pay-open']=id=>{const p=get('payments',id);openForm({title:'Edit payment',fields:payFields(),values:p,onSave:o=>{put('payments',{...p,...o})},onDelete:()=>del('payments',id)})};
+ACT['inv-pdf']=id=>{
+  if(!window.jspdf){toast('The PDF library did not load.');return}
+  const i=get('invoices',id),p=get('projects',i.projectId)||{},l=get('leads',p.leadId)||{},c=cfg(),doc=new jspdf.jsPDF();let y=18;
+  const t=(s,x=15,right)=>doc.text(String(s??'').replace(/₹/g,'Rs. ').replace(/·/g,'-').replace(/[^\x20-\x7E]/g,'?'),x,y,right?{align:'right'}:undefined);
+  if(logo())pdfLogo(doc,167,8,28);
+  doc.setFontSize(18);t(c.company);y+=7;doc.setFontSize(10);doc.splitTextToSize(String(c.address||''),140).forEach((s,k)=>{if(k)y+=4.5;t(s)});y+=5;t([c.phone,c.email,c.gstin&&'GSTIN '+c.gstin].filter(Boolean).join(' | '));y+=logo()?16:12;
+  doc.setFontSize(14);t('Invoice '+i.no);doc.setFontSize(10);t('Date '+fdate(i.date),195,1);y+=8;t('Bill to: '+(l.name||p.name||''));y+=5;t([l.city,l.state,l.phone].filter(Boolean).join(', '));y+=10;doc.line(15,y,195,y);y+=7;
+  doc.splitTextToSize(String(i.desc).replace(/[^\x20-\x7E]/g,'?'),130).forEach((s,k)=>{doc.text(s,15,y);if(!k)t(rs(i.taxable),195,1);y+=5});y+=3;
+  [['GST at '+nf(i.gstPct,2)+'%',invTotal(i)-num(i.taxable)],['Total',invTotal(i)],['Received',invPaid(i)],['Balance due',invDue(i)]].forEach(([a,b])=>{t(a);t(rs(b),195,1);y+=6});
+  y+=6;t('Due date: '+fdate(i.due));y+=14;t('Draft format. Check HSN/SAC codes and the CGST/SGST or IGST split before issuing.');
+  saveFile(i.no+'.pdf',doc.output('blob'));
+};
+const expFields=()=>[{k:'projectId',label:'Project',type:'select',options:projOpts(),blank:'Company overhead'},{k:'date',label:'Date',type:'date',def:today()},{k:'category',label:'Category',type:'select',options:['Labour','Transport','Crane / equipment','Government fees','Material (direct buy)','Travel','Salary','Rent','Marketing','Other']},{k:'amount',label:'Amount (₹)',type:'number',req:1},{k:'note',label:'Note'}];
+function expForm(id){const x=id&&get('expenses',id);openForm({title:x?'Edit expense':'New expense',fields:expFields(),values:x||{},onSave:o=>{put('expenses',{...(x||{}),...o})},onDelete:x&&(()=>del('expenses',id))})}
+ACT['exp-new']=()=>expForm();ACT['exp-open']=id=>expForm(id);
+ACT['books-export']=()=>saveFile('books.csv',toCSV(['type','date','number_or_category','project','taxable_or_amount','gst','total'],[...all('invoices').map(i=>['invoice',i.date,i.no,projName(i.projectId),i.taxable,(invTotal(i)-num(i.taxable)).toFixed(2),invTotal(i).toFixed(2)]),...all('payments').map(p=>['payment',p.date,get('invoices',p.invoiceId)?.no,projName(get('invoices',p.invoiceId)?.projectId),p.amount,'',p.amount]),...all('expenses').map(e=>['expense',e.date,e.category,e.projectId?projName(e.projectId):'Overhead',e.amount,'',e.amount])]));
+ROUTES.books={html(){
+  const I=all('invoices'),E=all('expenses'),over=sum(E.filter(e=>!e.projectId),e=>e.amount),overdue=I.filter(i=>i.due<today());
+  return head('Books','Invoices, collections, expenses and the true margin on each project.',btn('inv-new','New invoice',{cls:'pri'})+btn('exp-new','New expense')+btn('books-export','Export CSV'))+
+  kpis([['Invoiced incl. GST',rs(sum(I,invTotal))],['Collected',rs(sum(all('payments'),p=>p.amount))],['Outstanding',rs(sum(I,invDue))],['Overdue',rs(sum(overdue,invDue))],['GST on invoices',rs(sum(I,i=>invTotal(i)-num(i.taxable)))],['Overheads',rs(over)]])+
+  (seesMoney()?`<div class="card"><h2>Pending from customers</h2>${table([{h:'Project',v:p=>esc(p.name)},{h:'Contract incl. GST',n:1,v:p=>rs(projMoney(p).total)},{h:'Received',n:1,v:p=>rs(projMoney(p).received)},{h:'Pending',n:1,v:p=>`<b>${rs(projMoney(p).pending)}</b>`},{h:'',v:p=>btn('wa',"WhatsApp",{id:p.id,cls:'sm wa'})}],all('projects').filter(p=>projMoney(p).pending).sort((a,b)=>projMoney(b).pending-projMoney(a).pending),{empty:'Nothing is pending.'})}</div>`:'')+
+  `<div class="card"><h2>Project profitability</h2>${table([{h:'Project',v:p=>esc(p.name)},{h:'Contract',n:1,v:p=>rs(p.value)},{h:'Material',n:1,v:p=>rs(projCost(p).material)},{h:'Other cost',n:1,v:p=>rs(projCost(p).other)},{h:'Margin',n:1,v:p=>rs(num(p.value)-projCost(p).total)},{h:'Margin %',n:1,v:p=>num(p.value)?nf((num(p.value)-projCost(p).total)/p.value*100,1)+'%':'—'}],all('projects'),{act:'proj-open'})}<p class="note">Margin counts material issued and expenses recorded so far, so it falls as a project progresses.</p></div>
+  <div class="card"><h2>Invoices</h2>${table([{h:'Number',v:i=>esc(i.no)},{h:'Project',v:i=>esc(projName(i.projectId))},{h:'Date',v:i=>fdate(i.date)},{h:'Total',n:1,v:i=>rs(invTotal(i))},{h:'Balance',n:1,v:i=>rs(invDue(i))},{h:'Status',v:i=>invDue(i)<1?pill('Paid','good'):i.due<today()?pill('Overdue','bad'):pill('Due '+fdate(i.due),'warn')}],I,{act:'inv-open',empty:'No invoices yet.'})}</div>
+  <div class="card"><h2>Expenses</h2>${table([{h:'Date',v:e=>fdate(e.date)},{h:'Category',v:e=>esc(e.category)},{h:'Project',v:e=>esc(e.projectId?projName(e.projectId):'Overhead')},{h:'Note',v:e=>esc(e.note)},{h:'Amount',n:1,v:e=>rs(e.amount)}],E.sort((a,b)=>String(b.date).localeCompare(a.date)),{act:'exp-open',empty:'No expenses yet.'})}</div>`}};
+
+/* ---------- O&M ---------- */
+const nextClean=a=>{if(!a.lastClean)return a.start;const d=new Date(a.lastClean+'T00:00:00');d.setDate(d.getDate()+(num(a.cleanEvery)||30));return iso(d)};
+const expected=(p,month)=>num(p.kw)*(STATES[p.state]||1350)*MF[+month.slice(5,7)-1];
+const amcFields=()=>[{k:'projectId',label:'Project',type:'select',options:projOpts(),blank:'Choose project',req:1},{k:'start',label:'Contract start',type:'date',def:today()},{k:'end',label:'Contract end',type:'date',def:plus(365)},{k:'fee',label:'Annual fee (₹)',type:'number'},{k:'cleanEvery',label:'Cleaning every (days)',type:'number',def:15},{k:'lastClean',label:'Last cleaned',type:'date'}];
+function amcForm(id){const x=id&&get('amcs',id);openForm({title:x?'Edit maintenance contract':'New maintenance contract',fields:amcFields().filter(f=>sees('amcfin')||f.k!=='fee'),values:x||{},onSave:o=>{put('amcs',{...(x||{}),...o})},onDelete:x&&(()=>del('amcs',id))})}
+ACT['amc-new']=()=>amcForm();ACT['amc-open']=id=>amcForm(id);
+const tkFields=()=>[{k:'projectId',label:'Project',type:'select',options:projOpts(),blank:'Choose project',req:1},{k:'title',label:'Problem',req:1},{k:'type',label:'Type',type:'select',options:['Low generation','Inverter fault','Wiring / protection','Module damage','Cleaning','Net meter','Warranty claim','Other']},{k:'priority',label:'Priority',type:'select',options:['Normal','Urgent','Low']},{k:'status',label:'Status',type:'select',options:['Open','In progress','Waiting for parts','Closed']},{k:'opened',label:'Opened',type:'date',def:today()},{k:'assignee',label:'Technician',type:'select',options:teamOpts()},{k:'resolution',label:'Action taken',type:'textarea'}];
+function tkForm(id){const x=id&&get('tickets',id);openForm({title:x?'Service ticket':'New service ticket',fields:tkFields(),values:x||{},onSave:o=>{put('tickets',{...(x||{}),...o,closed:o.status==='Closed'?(x?.closed||today()):''})},onDelete:x&&(()=>del('tickets',id))})}
+ACT['tk-new']=()=>tkForm();ACT['tk-open']=id=>tkForm(id);
+ACT['read-new']=()=>openForm({title:'Log monthly generation',fields:[{k:'projectId',label:'Project',type:'select',options:projOpts(),blank:'Choose project',req:1},{k:'month',label:'Month (YYYY-MM)',def:today().slice(0,7),req:1},{k:'kwh',label:'Units generated (kWh)',type:'number',req:1}],onSave:o=>{if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(o.month)){toast('Write the month like 2026-10.');return false}put('readings',{id:o.projectId+'-'+o.month,...o})}});
+ACT['read-open']=id=>{const x=get('readings',id);openForm({title:projName(x.projectId)+' · '+x.month,fields:[{k:'kwh',label:'Units generated (kWh)',type:'number',req:1}],values:x,onSave:o=>{put('readings',{...x,...o})},onDelete:()=>del('readings',id)})};
+ROUTES.om={html(){
+  const R=all('readings').map(r=>{const p=get('projects',r.projectId);const e=p?expected(p,r.month):0;return {...r,e,ratio:e?r.kwh/e*100:0}}).sort((a,b)=>b.month.localeCompare(a.month));
+  return head('Operations & maintenance','Contracts, cleaning schedule, service tickets and generation checks.',btn('tk-new','New ticket',{cls:'pri'})+btn('read-new','Log generation')+btn('amc-new','New contract'))+
+  `<div class="card"><h2>Service tickets</h2>${table([{h:'Problem',v:t=>esc(t.title)},{h:'Project',v:t=>esc(projName(t.projectId))},{h:'Type',v:t=>esc(t.type)},{h:'Priority',v:t=>pill(t.priority,t.priority==='Urgent'?'bad':'')},{h:'Opened',v:t=>fdate(t.opened)},{h:'Technician',v:t=>esc(who(t.assignee))},{h:'Status',v:t=>pill(t.status,t.status==='Closed'?'good':'warn')}],all('tickets'),{act:'tk-open',empty:'No service tickets.'})}</div>
+  <div class="card"><h2>Maintenance contracts</h2>${table([{h:'Project',v:a=>esc(projName(a.projectId))},{h:'Ends',v:a=>pill(fdate(a.end),a.end<today()?'bad':'')},...(sees('amcfin')?[{h:'Fee',n:1,v:a=>rs(a.fee)}]:[]),{h:'Next cleaning',v:a=>pill(fdate(nextClean(a)),nextClean(a)<=today()?'bad':'good')},{h:'',v:a=>btn('amc-cleaned','Mark cleaned today',{id:a.id,cls:'sm'})}],all('amcs'),{act:'amc-open',empty:'No maintenance contracts.'})}</div>
+  <div class="card"><h2>Generation check</h2>${table([{h:'Month',v:r=>esc(r.month)},{h:'Project',v:r=>esc(projName(r.projectId))},{h:'Actual kWh',n:1,v:r=>nf(r.kwh)},{h:'Expected kWh',n:1,v:r=>nf(r.e)},{h:'Of expected',n:1,v:r=>nf(r.ratio)+'%'},{h:'Verdict',v:r=>r.ratio>=90?pill('Healthy','good'):r.ratio>=80?pill('Watch: clean and inspect','warn'):pill('Investigate','bad')}],R,{act:'read-open',empty:'No readings logged.'})}<p class="note">Expected values use typical state yields and seasonal factors. Cloudy months will read low.</p></div>`}};
+ACT['amc-cleaned']=(id,_,e)=>{e.stopPropagation();put('amcs',{...get('amcs',id),lastClean:today()});render()};
+
+/* ---------- customer view ---------- */
+let custSel='';
+ACT['cust-pick']=(_,el)=>{custSel=el.value;render()};
+ROUTES.customer={html(){
+  const P=all('projects');if(!P.find(p=>p.id===custSel))custSel=P[0]?.id||'';
+  const p=get('projects',custSel);
+  const top=head('Customer view','What to show or send a customer. It leaves out your costs and margins.',p?btn('wa','Send on WhatsApp',{id:p.id,cls:'wa'}):'');
+  if(!p)return top+'<div class="empty">Create a project to preview the customer view.</div>';
+  const inv=all('invoices').filter(i=>i.projectId===p.id),R=all('readings').filter(r=>r.projectId===p.id).sort((a,b)=>a.month.localeCompare(b.month)).slice(-12),gen=sum(R,r=>r.kwh);
+  return top+(logo()?`<div class="row brandrow"><img class="clogo" src="${logo()}" alt=""><h2>${esc(cfg().company)}</h2></div>`:'')+`<div class="row"><select data-act="cust-pick" aria-label="Choose project" style="max-width:360px">${P.map(x=>`<option value="${esc(x.id)}" ${x.id===custSel?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
+  <div class="grid"><div class="card"><h2>Your installation is ${progress(p)}% complete</h2><div class="prog"><i style="width:${progress(p)}%"></i></div>${table([{h:'Step',v:s=>esc(s[1])},{h:'Status',v:s=>p.steps?.[s[0]]?pill(fdate(p.steps[s[0]]),'good'):pill('Pending')}],PSTAGE)}</div>
+  <div class="card">${sees('invoices')?'<h2>Your payments</h2>'+(seesMoney()?results([['Contract incl. GST',rs(projMoney(p).total)],['Paid',rs(projMoney(p).received)],['Balance pending',rs(projMoney(p).pending)]]):'')+table([{h:'Invoice',v:i=>esc(i.no)},{h:'Total',n:1,v:i=>rs(invTotal(i))},{h:'Balance',n:1,v:i=>rs(invDue(i))}],inv,{empty:'No invoices yet.'}):''}
+  <h2>Your generation</h2>${R.length?barChart(R.map(r=>num(r.kwh)),R.map(r=>MONTHS[+r.month.slice(5)-1]),v=>nf(v)+' kWh','Monthly generation')+results([['Units generated',nf(gen)+' kWh'],['Approx. bill saved',rs(gen*(get('leads',p.leadId)?.tariff||cfg().tariff))],['Approx. CO₂ avoided',nf(gen*0.71/1000,2)+' t']]):'<div class="empty">Generation appears after commissioning readings are logged.</div>'}
+  <h2>Documents we still need</h2><div class="row">${DOCS.slice(0,6).filter((_,i)=>!p.docs?.['d'+i]).map(d=>pill(d,'warn')).join('')||pill('All received','good')}</div></div></div>`;
+}};
+
+/* ---------- calculators ---------- */
+const CALC={
+size:{t:'System size & savings',f:[['units','Monthly consumption (kWh)',350],['tariff','Tariff (₹/unit)',9],['yld','Yield (kWh/kWp/year)',1400],['area','Usable roof area (m²)',60],['load','Sanctioned load (kW)',5],['price','Price per Wp incl. GST (₹)',60]],
+ run(v){const need=v.units*12/(v.yld||1),roof=v.area/10,cap=Math.min(need,roof||need,v.load||need),kw=Math.max(0,Math.round(cap*10)/10),gen=kw*v.yld,save=Math.min(gen,v.units*12)*v.tariff,cost=kw*1000*v.price,sub=subsidyFor('Residential',cfg().state,kw);
+  return results([['Size to cover consumption',nf(need,2)+' kWp'],['Limit from roof (10 m²/kWp)',nf(roof,2)+' kWp'],['Recommended size',nf(kw,1)+' kWp'],['550 Wp modules',String(Math.ceil(kw/0.55))],['Yearly generation',nf(gen)+' kWh'],['Yearly saving',rs(save)],['Estimated cost',rs(cost)],['Residential subsidy ('+cfg().state+')',rs(sub)],['Simple payback',save>0?nf((cost-sub)/save,1)+' years':'—']])+barChart(MF.map(m=>gen*m),MONTHS,x=>nf(x)+' kWh','Estimated monthly generation')}},
+subsidy:{t:'PM Surya Ghar subsidy',f:[['segment','Applicant',['Residential','Housing society','Commercial','Industrial']],['state','State',Object.keys(STATES).sort()],['kw','Capacity (kW; societies: eligible kW)',3]],
+ run(v){return results([['Estimated central subsidy',rs(subsidyFor(v.segment,v.state,v.kw))],['Rate band',SPECIAL.includes(v.state)?'Special category':'General']])+'<p class="note">Households: ₹30,000 per kW for the first 2 kW and ₹18,000 for the third, up to ₹78,000. Special category states and UTs get about 10% more. Housing societies: ₹18,000 per kW for common facilities, up to 500 kW. Commercial and industrial get none under this scheme. State top-ups are separate. Check pmsuryaghar.gov.in for current rules and deadlines.</p>'}},
+string:{t:'String sizing',f:[['voc','Module Voc (V)',49.9],['vmp','Module Vmp (V)',41.9],['isc','Module Isc (A)',13.9],['bv','Voc temp. coefficient (%/°C)',-0.27],['bp','Vmp temp. coefficient (%/°C)',-0.35],['tmin','Lowest cell temperature (°C)',0],['tmax','Highest cell temperature (°C)',70],['vdc','Inverter max DC voltage (V)',1100],['mlo','MPPT minimum (V)',160],['mhi','MPPT maximum (V)',1000],['imax','Max short-circuit current per MPPT (A)',20]],
+ run(v){const cold=v.voc*(1+v.bv/100*(v.tmin-25)),vc=v.vmp*(1+v.bp/100*(v.tmin-25)),hot=v.vmp*(1+v.bp/100*(v.tmax-25)),max=Math.floor(Math.min(v.vdc/cold,v.mhi/vc)),min=Math.ceil(v.mlo/hot),par=Math.floor(v.imax/(v.isc*1.25));
+  return results([['Voc at lowest temperature',nf(cold,1)+' V'],['Vmp at highest temperature',nf(hot,1)+' V'],['Modules per string',max>=min?min+' to '+max:'No valid length'],['Parallel strings per MPPT (1.25 × Isc)',String(Math.max(0,par))]])+(par<1?'<p class="note">One string exceeds the current limit with the 1.25 safety factor. Check the inverter datasheet.</p>':'')}},
+cable:{t:'Cable size & voltage drop',f:[['sys','Circuit',['DC','AC single phase','AC three phase']],['mat','Conductor',['Copper','Aluminium']],['amps','Current (A)',14],['len','One-way length (m)',30],['volts','System voltage (V)',600],['limit','Allowed drop (%)',2]],
+ run(v){const rho=v.mat==='Copper'?0.0183:0.030,k=v.sys==='AC three phase'?Math.sqrt(3):2,amp={2.5:24,4:32,6:41,10:57,16:76,25:101,35:125,50:151,70:192,95:232,120:269,150:300,185:341,240:400};
+  const rows=Object.entries(amp).map(([a,i])=>({a:+a,i:i*(v.mat==='Copper'?1:0.78),d:k*v.len*v.amps*rho/a/(v.volts||1)*100})).sort((x,y)=>x.a-y.a);
+  const best=rows.find(r=>r.d<=v.limit&&r.i>=v.amps*1.25);
+  return results([['Recommended size',best?best.a+' mm²':'Above 240 mm²'],['Voltage drop at that size',best?nf(best.d,2)+'%':'—']])+table([{h:'Size mm²',n:1,v:r=>r.a},{h:'Drop',n:1,v:r=>nf(r.d,2)+'%'},{h:'Approx. ampacity',n:1,v:r=>nf(r.i)+' A'}],rows.slice(0,10))+'<p class="note">Ampacity figures are rough. Apply derating and verify with the cable datasheet and IS codes.</p>'}},
+offgrid:{t:'Off-grid & battery',f:[['fan','Fans (75 W): count',4],['fanh','Fan hours/day',10],['led','LED lights (9 W): count',8],['ledh','Light hours/day',6],['fridge','Fridge average watts',150],['other','Other load (W)',300],['otherh','Other hours/day',3],['volt','Battery voltage',['24','12','48','96']],['days','Backup days',1],['dod','Depth of discharge (%)',80],['psh','Peak sun hours',4.5]],
+ run(v){const wh=v.fan*75*v.fanh+v.led*9*v.ledh+v.fridge*24+v.other*v.otherh,peak=v.fan*75+v.led*9+v.fridge+v.other,ah=wh*v.days/(num(v.volt)*(v.dod/100||1)*0.9),pv=wh/((v.psh||1)*0.7);
+  return results([['Daily energy',nf(wh/1000,2)+' kWh'],['Connected load',nf(peak)+' W'],['Inverter rating (with margin)',nf(peak*1.5/1000,1)+' kVA'],['Battery bank',nf(ah)+' Ah at '+v.volt+' V'],['Solar array',nf(pv/1000,2)+' kWp']])+'<p class="note">Motors and compressors need extra surge capacity.</p>'}},
+pump:{t:'Solar water pump',f:[['water','Water needed per day (m³)',60],['head','Total dynamic head (m)',40],['hours','Pumping hours per day',6],['eff','Pump + motor efficiency (%)',50]],
+ run(v){const flow=v.water/(v.hours||1),kw=2.725*flow*v.head/1000/(v.eff/100||1),hp=kw/0.746;return results([['Flow rate',nf(flow,1)+' m³/h'],['Input power needed',nf(kw,2)+' kW'],['Pump rating',nf(hp,1)+' HP → choose '+([1,2,3,5,7.5,10,15,20,25,30].find(x=>x>=hp)||'above 30')+' HP'],['Solar array (1.35 × input)',nf(kw*1.35,2)+' kWp']])}},
+emi:{t:'Loan EMI',f:[['p','Loan amount (₹)',150000],['r','Interest % per year',7],['n','Tenure (months)',60],['save','Monthly bill saving (₹)',3000]],
+ run(v){const e=emi(v.p,v.r,v.n);return results([['Monthly EMI',rs(e)],['Total interest',rs(e*v.n-v.p)],['Total repaid',rs(e*v.n)],['Saving minus EMI, per month',rs(v.save-e)]])}},
+roi:{t:'25-year return',f:[['kw','Capacity (kWp)',10],['cost','Net investment (₹)',450000],['yld','Yield (kWh/kWp/year)',1400],['tariff','Tariff (₹/unit)',9],['esc','Tariff rise % per year',3],['om','O&M (₹/kWp/year)',500]],
+ run(v){const c=cashflow({kw:v.kw,yld:v.yld,tariff:v.tariff,esc:v.esc,net:v.cost,om:v.om});return results([['Payback',c.payback?nf(c.payback,1)+' years':'Over 25 years'],['25-year generation',nf(c.gen/1000)+' MWh'],['25-year net gain',rs(c.total)],['Cost per unit (undiscounted)',c.gen?'₹'+nf((v.cost+v.om*v.kw*25)/c.gen,2):'—'],['CO₂ avoided (approx.)',nf(c.gen*0.71/1000)+' t']])+barChart(c.rows.map(r=>r.cum),c.rows.map(r=>'Y'+r.y),rs,'Cumulative cash position')}}
+};
+let calcSel='size';const calcVals={};
+ACT['calc']=k=>{calcSel=k;render()};
+ROUTES.calculators={html(){
+  const c=CALC[calcSel],v=calcVals[calcSel]??=Object.fromEntries(c.f.map(([k,,d])=>[k,Array.isArray(d)?(k==='state'?cfg().state:d[0]):d]));
+  return head('Calculators','Engineering and sales estimates. Change any value to update the result.')+`<div class="row">${Object.entries(CALC).map(([k,x])=>`<button type="button" data-act="calc" data-id="${k}" class="${k===calcSel?'on':''}">${esc(x.t)}</button>`).join('')}</div>
+  <div class="grid"><div class="card"><h2>${esc(c.t)}</h2><div class="form" id="cform">${c.f.map(([k,l,d])=>fieldHTML({k,label:l,type:Array.isArray(d)?'select':'number',options:Array.isArray(d)?d:undefined},v[k])).join('')}</div></div><div class="card" id="cout"></div></div>`},
+after(){const c=CALC[calcSel],v=calcVals[calcSel],run=()=>{$('#cout').innerHTML=c.run(v)};$('#cform').addEventListener('input',e=>{const f=c.f.find(f=>f[0]===e.target.name);v[f[0]]=Array.isArray(f[2])?e.target.value:num(e.target.value);run()});run()}};
+
+/* ---------- company & data ---------- */
+const cfgFields=()=>[{k:'company',label:'Company name',req:1},{k:'phone',label:'Phone'},{k:'email',label:'Email'},{k:'gstin',label:'GSTIN'},{k:'address',label:'Address'},{k:'state',label:'Home state',type:'select',options:Object.keys(STATES).sort()},{k:'pricePerW',label:'Default price per Wp before GST (₹)',type:'number'},{k:'gstPct',label:'Default GST %',type:'number'},{k:'tariff',label:'Default tariff (₹/unit)',type:'number'},{k:'escalation',label:'Tariff rise % per year',type:'number'},{k:'om',label:'O&M cost (₹/kWp/year)',type:'number'},{k:'team',label:'Team members, comma separated',type:'textarea',rows:2},{k:'surveyFields',label:'Extra survey questions, one per line',type:'textarea'},{k:'terms',label:'Proposal terms',type:'textarea',rows:4}];
+ACT['backup']=()=>saveFile('sundesk-backup-'+today()+'.json',JSON.stringify(S.data));
+ACT['restore']=(_,el)=>{const f=el.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);let n=0;COLLS.forEach(c=>Object.entries(d[c]||{}).forEach(([id,v])=>{
+  if(/^[A-Za-z0-9_.~:@+-]{1,150}$/.test(id)&&id!=='.'&&id!=='..'&&v&&typeof v==='object'&&!Array.isArray(v)){
+  if(S.cloud)['owner','assignee','surveyor','manager','technician'].forEach(k=>{if(v[k]&&!team().includes(v[k]))v={...v,[k]:team()[0]}});
+  if(put(c,{...v,id}))n++}}));toast(n+' records restored');render()}).catch(()=>toast('That file is not a valid backup.'))};
+ACT['wipe']=(_,b)=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to erase every record';return}COLLS.filter(c=>!S.cloud||c!=='config').forEach(c=>all(c).forEach(x=>del(c,x.id)));ED.d=null};
+/* shrinks the picked picture so it stays small enough to store with the company settings */
+ACT['logo']=async(_,el)=>{const f=el.files[0];if(!f)return;
+  try{
+    const url=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+    const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+    if(!img.width||!img.height)throw 0;
+    let out='';
+    for(const [size,type] of [[320,'image/png'],[320,'image/jpeg'],[200,'image/jpeg'],[128,'image/jpeg']]){
+      const s=Math.min(1,size/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(img.width*s));cv.height=Math.max(1,Math.round(img.height*s));
+      const g=cv.getContext('2d');if(type==='image/jpeg'){g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height)}g.drawImage(img,0,0,cv.width,cv.height);
+      out=cv.toDataURL(type,.86);if(out.length<80000)break;
+    }
+    if(out.length>=150000)throw 0;
+    if(put('config',{...(S.data.config.main||{}),logo:out,id:'main'}))toast('Logo saved')
+  }catch(e){toast('That picture could not be used. Choose a PNG or JPG.')}
+};
+ACT['logo-clear']=()=>{if(put('config',{...(S.data.config.main||{}),logo:'',id:'main'}))toast('Logo removed')};
+ROUTES.company={html(){const v=cfg();
+ if(S.cloud&&!window.SunCloud.manager())return window.SunCloud.accountHTML();
+ return (S.cloud?window.SunCloud.accountHTML():'')+head('Company & data','Your details appear on proposals and invoices.')+
+ `<div class="card"><h2>Company logo</h2><div class="row">${logo()?`<img class="clogo lg" src="${logo()}" alt="Your company logo">`:'<span class="note">No logo yet. It appears in the app header, home screen, proposals and invoices.</span>'}</div><label class="f">${logo()?'Change logo':'Choose logo'} (PNG or JPG)<input type="file" accept="image/*" data-act="logo"></label>${logo()?`<div class="row">${btn('logo-clear','Remove logo')}</div>`:''}</div>
+ <div class="card"><form id="cfg" class="form" novalidate>${cfgFields().filter(f=>!S.cloud||f.k!=='team').map(f=>fieldHTML(f,v[f.k])).join('')}<div class="wide"><button class="pri" type="submit">Save settings</button></div></form></div>
+ <div class="card"><h2>Your data</h2><p class="note">${S.cloud?'Records are stored in your organisation’s cloud database. Only your team can open them, within each person’s role.':S.mode==='shared'?'Records are stored in this app’s shared database. People you give edit access see the same data.':'Records are stored only in this browser. Download a backup regularly.'}</p><div class="row">${btn('backup','Download backup')}${btn('demo-load','Load example data')}${btn('wipe','Erase all data',{cls:'danger'})}</div><label class="f">Restore from backup file<input type="file" accept=".json,application/json" data-act="restore"></label></div>`},
+after(){if($('#cfg'))$('#cfg').onsubmit=e=>{e.preventDefault();const o=readFields(e.target,cfgFields().filter(f=>!S.cloud||f.k!=='team'));if(o&&put('config',{...(S.data.config.main||{}),...o,id:'main'})){document.activeElement.blur();toast('Settings saved')}}}};
+
+/* ---------- example records ---------- */
+ACT['demo-load']=()=>{
+  const x=(c,id,d)=>put(c,{...d,id:'ex-'+id,ex:true}),n=' (example)',t=team()[0];
+  const L=[['l1','Anita Sharma','Pune','Residential','Referral','Won',3,196000,350],['l2','Green Meadows Society','Pune','Housing society','Website','Proposal sent',30,1650000,3600],['l3','Kiran Cold Storage','Nashik','Commercial','IndiaMART','Negotiation',60,3150000,7000],['l4','Ravi Patil','Satara','Residential','Walk-in','Site survey',5,300000,520],['l5','Deshmukh Engineering','Aurangabad','Industrial','Campaign','New',120,5900000,14500]];
+  L.forEach(([id,name,city,segment,source,stage,kw,value,units],i)=>x('leads',id,{name:name+n,phone:'00000 0000'+(i+1),city,state:'Maharashtra',segment,source,stage,kw,value,units,tariff:segment==='Residential'?10:9,owner:t,followUp:stage==='Won'?'':plus(i-2),created:plus(-20),notes:[{at:plus(-5),text:'Spoke on phone, interested.'}]}));
+  x('surveys','s1',{leadId:'ex-l4',date:plus(-3),surveyor:t,roofType:'RCC flat',area:70,floors:2,phase:'Single phase',load:5,units:520,cable:25,c0:true,c1:true,c2:true,custom:{}});
+  x('proposals','p1',{no:'Q-EX-001',leadId:'ex-l1',date:plus(-18),kw:3,module:'550 Wp mono PERC',inverter:'3 kW on-grid inverter',pricePerW:60,extra:0,discount:0,gstPct:8.9,stateSubsidy:0,yld:1400,tariff:10,escalation:3,om:400,status:'Accepted',segment:'Residential',state:'Maharashtra',terms:cfg().terms});
+  x('projects','j1',{name:'Anita Sharma · 3 kWp'+n,leadId:'ex-l1',proposalId:'ex-p1',kw:3.3,modules:6,value:180000,gstPct:8.9,state:'Maharashtra',start:plus(-15),target:plus(20),manager:t,steps:{survey:plus(-14),design:plus(-12),apply:plus(-10),feas:plus(-4)},docs:{d0:true,d1:true}});
+  x('projects','j2',{name:'Sunrise School · 20 kWp'+n,kw:20,modules:37,value:900000,gstPct:8.9,state:'Maharashtra',start:plus(-120),target:plus(-60),manager:t,steps:Object.fromEntries(PSTAGE.map(([k],i)=>[k,plus(-115+i*5)])),docs:{d0:true,d1:true,d2:true,d3:true,d4:true,d5:true}});
+  x('vendors','v1',{name:'Western PV Distributors'+n,city:'Mumbai',supplies:'Modules, inverters'});
+  [['i1','550 Wp module','Module','nos',24,20,9800],['i2','3 kW inverter','Inverter','nos',2,1,21000],['i3','Mounting structure','Structure','kWp',8,5,3800],['i4','DC cable 4 mm²','DC cable','m',180,200,48],['i5','AC cable','AC cable','m',150,50,110],['i6','Earthing kit','Earthing','sets',7,4,1600]].forEach(([id,name,category,unit,opening,reorder,rate])=>x('items',id,{name:name+n,category,unit,opening,reorder,rate,vendorId:'ex-v1'}));
+  x('moves','m1',{itemId:'ex-i1',qty:-6,type:'Issue',projectId:'ex-j1',date:plus(-2),rate:9800});
+  x('tasks','t1',{title:'Follow up on DISCOM feasibility'+n,due:today(),assignee:t,priority:'High',projectId:'ex-j1',done:false});
+  x('tasks','t2',{title:'Schedule structure installation'+n,due:plus(3),assignee:t,priority:'Normal',projectId:'ex-j1',done:false});
+  x('invoices','n1',{no:'INV-0001',projectId:'ex-j1',date:plus(-14),due:plus(-7),desc:'Advance for rooftop solar system',taxable:72000,gstPct:8.9});
+  x('payments','y1',{invoiceId:'ex-n1',date:plus(-13),amount:50000,mode:'UPI'});
+  x('expenses','e1',{projectId:'ex-j1',date:plus(-6),category:'Government fees',amount:2500,note:'Application fee'});
+  x('loans','o1',{leadId:'ex-l1',lender:'Example Bank',amount:120000,rate:7,months:60,status:'Sanctioned'});
+  x('amcs','a1',{projectId:'ex-j2',start:plus(-60),end:plus(305),fee:18000,cleanEvery:15,lastClean:plus(-18)});
+  x('tickets','k1',{projectId:'ex-j2',title:'Inverter shows grid fault'+n,type:'Inverter fault',priority:'Urgent',status:'Open',opened:plus(-1),assignee:t});
+  [1,2].forEach(k=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-k);const m=iso(d).slice(0,7);x('readings','j2-'+m,{projectId:'ex-j2',month:m,kwh:Math.round(expected({kw:20,state:'Maharashtra'},m)*(k===1?0.82:0.97))})});
+  toast('Example data loaded');render();
+};
+ACT['demo-clear']=()=>{COLLS.forEach(c=>all(c).filter(x=>x.ex).forEach(x=>del(c,x.id)));ED.d=null;toast('Example data removed')};
+boot();
+</script>
+<script src="pwa.js"></script></body></html>
